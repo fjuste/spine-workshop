@@ -33,7 +33,7 @@ CSV_OPTIONS = (
 logger = logging.getLogger(__name__)
 
 
-def _sql_text(value: str) -> str:
+def sql_text(value: str) -> str:
     """Quote a value as a SQL string literal."""
     escaped = value.replace("'", "''")
     return f"'{escaped}'"
@@ -44,11 +44,11 @@ def _write_parquet(
 ) -> int:
     """Copy one CSV into a Parquet file and return the number of records written."""
     query = (
-        f"SELECT *, {_sql_text(ingested_at)} AS _ingested_at, "
-        f"{_sql_text(source.name)} AS _source_file "
-        f"FROM read_csv({_sql_text(str(source))}, {CSV_OPTIONS})"
+        f"SELECT *, {sql_text(ingested_at)} AS _ingested_at, "
+        f"{sql_text(source.name)} AS _source_file "
+        f"FROM read_csv({sql_text(str(source))}, {CSV_OPTIONS})"
     )
-    result = con.execute(f"COPY ({query}) TO {_sql_text(str(target))} (FORMAT parquet)").fetchone()
+    result = con.execute(f"COPY ({query}) TO {sql_text(str(target))} (FORMAT parquet)").fetchone()
     return int(result[0])
 
 

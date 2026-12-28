@@ -77,3 +77,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I1 | Epic fj-E01 planned with 4 tasks (In Progress) |
 | 2026-12-28 | I1 | Harvested task fj-001-project-scaffolding — still In Progress (open tasks remain) |
 | 2026-12-28 | I1 | Harvested task fj-002-bronze-ingestion — still In Progress (open tasks remain) |
+| 2026-12-28 | I1 | Harvested task fj-003-bronze-profile — still In Progress (open tasks remain) |

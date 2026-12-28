@@ -2,7 +2,7 @@
 task_id: fj-003
 title: Bronze structural profile
 goal: run.py profiles every bronze table and column into data/profile Parquet files and docs/perfil-bronze.md, with counts and category values only.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E01
 depends_on: [fj-002]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -817,21 +817,53 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — decision — Profile results live in `data/profile/`, a folder PRD 7.3 does not list: not bronze (no step writes to a layer it reads) and not gold (`gold_perfil` is built from these files later, idea I3). → no promotion
+- 2026-12-28 — out-of-scope — `docs/memory/global/system-patterns.md` and `tech-context.md` are stale on the profile step (`run.py` now runs it and writes `data/profile/` and `docs/perfil-bronze.md`); updating `global/` needs the pilot's approval. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_profile.py` and `uv run pytest`
+- `uv run ruff check .`, `uv run ruff format --check .`
+- `uv run python run.py` twice on the real data, then the Parquet check of Task 4 Step 2
+- `grep -nE '[0-9a-f]{32}|@|[0-9]{4}-[0-9]{2}-[0-9]{2}' docs/perfil-bronze.md` and `git status --porcelain --untracked-files=all`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- pytest: 27 passed, 0 failed (9 bronze, 9 profile, 9 scaffold). Red first: collection of `tests/test_profile.py` failed on the missing `pipeline.profile`; the entry-point test failed with `['bronze'] == ['bronze', 'profile']`.
+- Ruff check and format check: clean.
+- The planned listing ran unchanged on DuckDB 2.0.1.
+- Real data: the report has the same bytes on the second run; 10 `step=bronze` and 10 `step=profile` log lines; `columns.parquet` 52 rows over 9 tables with row counts equal to bronze, `keys.parquet` 17 rows, `categories.parquet` 334 rows, all three with the planned schema.
+- Leak checks: pattern grep found nothing (exit 1); the report was read once and every listed value is a status, payment type, installment count, score, state or category name. Git sees no `.parquet` or `.csv` file.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-003-bronze-profile (uncommitted)
+  - Command: `uv run python run.py` (DuckDB 2.0.1), Parquet check script, `sha256sum -c` on `data/raw`
+  - Summary: raw files unchanged (9 checksums OK). Candidate keys (distinct / duplicated keys / excess rows): `customers.customer_unique_id` 96096 / 2997 / 3345; `order_reviews.review_id` 98410 / 789 / 814; `order_reviews.order_id` 98673 / 547 / 551. They agree with annex C (96,096 persons, 98,410 `review_id`, 547 orders with several reviews).
+  - Log of the second run:
+
+    step=profile table=orders source_rows=99441 columns=8 duration=0.81s
+    step=profile table=order_items source_rows=112650 columns=7 duration=0.56s
+    step=profile table=order_payments source_rows=103886 columns=5 duration=0.36s
+    step=profile table=order_reviews source_rows=99224 columns=7 duration=0.83s
+    step=profile table=customers source_rows=99441 columns=5 duration=0.42s
+    step=profile table=sellers source_rows=3095 columns=4 duration=0.04s
+    step=profile table=products source_rows=32951 columns=9 duration=0.17s
+    step=profile table=category_translation source_rows=71 columns=2 duration=0.03s
+    step=profile table=geolocation source_rows=1000163 columns=5 duration=0.86s
+    step=profile tables=9 rows_written=403 report=perfil-bronze.md duration=4.29s
+
+  - Raw output: session scratchpad only (temporary); the versioned result is `docs/perfil-bronze.md`.
+
+## Delivery summary
+
+The bronze profile: `pipeline/profile.py` (`run()` and `render_report(con)`, as in the interface above) writes three Parquet files to `data/profile` and renders `docs/perfil-bronze.md`; `run.py` calls it after the ingestion; `ingest.sql_text` is now public; `tests/test_profile.py` covers the contract on synthetic files. For fj-004, the connection inside `run()` holds the views and tables described under **For fj-004**. Delivery entry: `ledger/deliveries/2026-12-28-fj-003-bronze-profile.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 27 passed; `uv run ruff check .` and `uv run ruff format --check .` clean. Real-data run by the agent on 2026-12-28: 52 columns, 17 candidate keys and 334 category values, row counts equal to bronze, same report bytes on rerun, leak grep empty, raw checksums unchanged.
+- **Notes promoted:** decision (`data/profile/`) → no promotion (easy to reverse); out-of-scope (stale `global/` narrative) → suggested task, needs pilot approval.
+- **Learnings and decisions:** none.
+- **Idea Bank:** I1 stays In Progress (open tasks remain)
