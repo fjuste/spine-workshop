@@ -1,13 +1,13 @@
 ---
 summary: >-
-  Medallion layer contracts, silver model, file layout (built and planned), join and
-  additivity rules, and deviations agents must not revert. Open before
+  Medallion layer contracts, silver model, quality checks and failure policy, join
+  and additivity rules, and deviations agents must not revert. Open before
   changing any layer, table grain or the panel's data contract.
 ---
 
 # System Patterns
 
-Built: bronze, profile. Silver, gold, panel are planned (PRD 7.3).
+Gold and panel are planned (PRD 7.3).
 
 ## Optional Complementary Tooling
 
@@ -22,10 +22,11 @@ MkDocs is not active. To enable it later, see the Spine README; `docs/memory/` s
 | bronze | `pipeline/ingest.py` | One Parquet per file, all columns as text, plus `_ingested_at`, `_source_file` | Cleaning, casting, filtering |
 | profile | `pipeline/profile.py` | Counts to `data/profile/` and `docs/perfil-bronze.md`; feeds `gold_perfil` | Row values in the output |
 | silver | `pipeline/silver.py` | Typing, nulls, grain, dimensions, facts, every business definition | Reading its own layer |
+| quality | `pipeline/quality.py` | Checks silver: integrity failure stops, finding is `alerta` | Changing data |
 | gold | `pipeline/gold.py` | Sums and counts of PRD annex D | New definitions |
 | panel | `pipeline/painel.py` | Filter, sum, divide by annex D formulas | New indicators or rules |
 
-- `run.py` is the single entry point (today: ingest, profile). Tests: `tests/test_{scaffold,bronze,profile,reference}.py`.
+- `run.py` is the single entry point. Tests: `tests/`.
 - `pipeline/reference.py` (called by profile) only reproduces PRD numbers, no business definitions; `pipeline/markdown.py` renders report tables.
 - Silver: `dim_cliente` (person), `dim_localizacao` (CEP prefix, median coordinates), `dim_vendedor`, `dim_produto`, `dim_data`, `fato_pedido`, `fato_item_pedido`, `fato_pagamento`, `fato_avaliacao`. Grains: PRD 7.2; keys: annex B; gold grains: annex D.
 

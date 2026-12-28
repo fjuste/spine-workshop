@@ -2,7 +2,7 @@
 summary: >-
   Setup and run commands, dependencies, local-only constraints, security,
   testing and logging choices, plus open points and data risks. Open
-  before setting up the environment, planning silver or touching raw data.
+  before setting up the environment, changing silver or touching raw data.
 ---
 
 # Tech Context
@@ -12,7 +12,7 @@ uv project scaffolded per PRD annex F (including the Ruff config).
 
 - Install: `uv sync`.
 - Data: Kaggle `olistbr/brazilian-ecommerce` unzipped into `data/raw` (browser login or CLI token).
-- Run: `uv run python run.py` (ingest, then profile; rewrites `docs/perfil-bronze.md`). Test: `uv run pytest`.
+- Run: `uv run python run.py` (ingest, profile, silver, quality; rewrites `docs/perfil-bronze.md`, writes `data/silver` and `data/quality`; fails on an integrity error). Test: `uv run pytest`.
 - Lint: `uv run ruff check --fix .`, `uv run ruff format .`
 - Branches: solo developer, `main` + `develop` + `feature/*`, task prefix `fj`.
 
@@ -22,7 +22,7 @@ Python 3.11, DuckDB (SQL over Parquet), Plotly (embedded in the HTML), uv with `
 ## Technical Constraints
 - Local only (VS Code, terminal); no new dependency without approval.
 - Merge gate is local, no CI service: `pytest`, `ruff check`, `ruff format --check`.
-- Observability: terminal log with step, rows written and duration. Check results go to `gold_qualidade_dados`.
+- Observability: terminal log with step, rows written and duration. Silver check results (counts, never row values) go to `data/quality/silver.parquet`, all written before an integrity failure stops the run; `gold_qualidade_dados` (I3) will publish them.
 - Security: no authentication, since the output is a local file; data is anonymized. Review comment text never reaches gold, only term counts.
 - `data/`, `.venv/`, `__pycache__/` are ignored by Git.
 - Raw CSVs need a real CSV parser: review comments contain line breaks and commas.
