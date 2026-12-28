@@ -6,6 +6,20 @@ business definitions name are in Portuguese. Source typos are fixed:
 
     product_name_lenght        -> product_name_length
     product_description_lenght -> product_description_length
+
+Fact measures take the names of PRD annex D:
+
+    price -> preco, freight_value -> frete, payment_value -> valor_pago,
+    payment_installments -> parcelas, review_score -> nota
+
+The business definitions of epic fj-E02 are applied here and nowhere else:
+
+    1 official revenue   fato_item_pedido.preco, .frete; fato_pagamento.valor_pago
+    2 order statuses     fato_pedido.venda_valida
+    3 delay              fato_pedido.entregue, .no_prazo, .dias_atraso, .faixa_atraso
+    4 analysis window    fato_pedido.na_janela
+    5 review grain       fato_avaliacao.avaliacao_valida
+    6 customer address   dim_cliente and fato_pedido: prefixo_cep, cidade, uf
 """
 
 import logging
@@ -101,6 +115,88 @@ TABLES: dict[str, str] = {
             FROM orders
         )
         ORDER BY data
+    """,
+    "fato_pedido": """
+        WITH pedido AS (
+            SELECT o.order_id, c.customer_unique_id, o.order_status,
+                CAST(o.order_purchase_timestamp AS TIMESTAMP) AS order_purchase_timestamp,
+                CAST(o.order_approved_at AS TIMESTAMP) AS order_approved_at,
+                CAST(o.order_delivered_carrier_date AS TIMESTAMP) AS order_delivered_carrier_date,
+                CAST(o.order_delivered_customer_date AS TIMESTAMP) AS order_delivered_customer_date,
+                CAST(o.order_estimated_delivery_date AS TIMESTAMP) AS order_estimated_delivery_date,
+                -- Definition 6: the order keeps its own address.
+                c.customer_zip_code_prefix AS prefixo_cep, c.customer_city AS cidade,
+                c.customer_state AS uf
+            FROM orders o
+            LEFT JOIN customers c USING (customer_id)
+        ),
+        calendario AS (
+            SELECT *,
+                CAST(order_purchase_timestamp AS DATE) AS data_compra,
+                CAST(order_estimated_delivery_date AS DATE) AS prometido,
+                CAST(order_delivered_customer_date AS DATE) AS recebido,
+                -- Definition 3: the delivery universe, in calendar days.
+                order_status = 'delivered' AND recebido IS NOT NULL AS entregue,
+                CASE WHEN entregue THEN date_diff('day', prometido, recebido) END AS desvio
+            FROM pedido
+        )
+        SELECT order_id, customer_unique_id, order_status, order_purchase_timestamp,
+            order_approved_at, order_delivered_carrier_date, order_delivered_customer_date,
+            order_estimated_delivery_date, data_compra, prefixo_cep, cidade, uf,
+            -- Definition 2.
+            order_status NOT IN ('canceled', 'unavailable') AS venda_valida,
+            -- Definition 4.
+            data_compra BETWEEN DATE '2017-01-01' AND DATE '2018-08-31' AS na_janela,
+            entregue,
+            desvio <= 0 AS no_prazo,
+            -- greatest() skips nulls, so the CASE keeps an order without delivery null.
+            CAST(CASE WHEN entregue THEN greatest(desvio, 0) END AS INTEGER) AS dias_atraso,
+            CASE
+                WHEN NOT entregue THEN 'sem_entrega'
+                WHEN desvio < 0 THEN 'adiantado'
+                WHEN desvio = 0 THEN 'no_prazo'
+                WHEN desvio <= 3 THEN 'ate_3_dias'
+                WHEN desvio <= 7 THEN '4_a_7_dias'
+                ELSE 'mais_de_7_dias'
+            END AS faixa_atraso,
+            CAST(CASE WHEN entregue THEN date_diff('day', data_compra, prometido) END AS INTEGER)
+                AS dias_prazo_prometido,
+            CAST(CASE WHEN entregue THEN date_diff('day', data_compra, recebido) END AS INTEGER)
+                AS dias_prazo_real
+        FROM calendario
+        ORDER BY order_id
+    """,
+    "fato_item_pedido": """
+        SELECT order_id, CAST(order_item_id AS INTEGER) AS order_item_id, product_id, seller_id,
+            CAST(shipping_limit_date AS TIMESTAMP) AS shipping_limit_date,
+            -- Definition 1: item price is revenue; freight stays apart.
+            CAST(price AS DECIMAL(18, 2)) AS preco,
+            CAST(freight_value AS DECIMAL(18, 2)) AS frete
+        FROM order_items
+        ORDER BY order_id, order_item_id
+    """,
+    "fato_pagamento": """
+        SELECT order_id, CAST(payment_sequential AS INTEGER) AS payment_sequential, payment_type,
+            CAST(payment_installments AS INTEGER) AS parcelas,
+            -- Definition 1: paid value is never prorated.
+            CAST(payment_value AS DECIMAL(18, 2)) AS valor_pago
+        FROM order_payments
+        ORDER BY order_id, payment_sequential
+    """,
+    "fato_avaliacao": """
+        SELECT review_id, order_id, CAST(review_score AS INTEGER) AS nota,
+            review_comment_title, review_comment_message,
+            CAST(review_creation_date AS TIMESTAMP) AS review_creation_date,
+            CAST(review_answer_timestamp AS TIMESTAMP) AS review_answer_timestamp,
+            -- Definition 5: the latest answer of the order.
+            row_number() OVER (
+                PARTITION BY order_id
+                ORDER BY CAST(review_answer_timestamp AS TIMESTAMP) DESC,
+                    CAST(review_creation_date AS TIMESTAMP) DESC,
+                    review_id DESC
+            ) = 1 AS avaliacao_valida
+        FROM order_reviews
+        ORDER BY review_id, order_id
     """,
 }
 

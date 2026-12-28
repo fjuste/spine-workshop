@@ -2,7 +2,7 @@
 task_id: fj-007
 title: Silver facts with the business definitions
 goal: run.py builds the four silver facts from bronze, typed, at the declared grain, with the 6 business definitions applied as columns.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E02
 depends_on: [fj-006]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -679,21 +679,35 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+No deviations from plan.
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_silver.py` (red step, before the four queries)
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red step: 11 failed, 12 passed, as the plan expected.
+- Green: 62 passed; Ruff check `All checks passed!`; format check `12 files already formatted`.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-007-silver-facts` (before commit)
+  - Command: `uv run python run.py`, then the check script of § Implementation Plan, Task 3, and `git status --porcelain --untracked-files=all`
+  - Summary: the output matches the expected values of Task 3 in every line. Rows 99,441 / 112,650 / 103,886 / 99,224; price, freight and paid R$ 13,591,643.70 / 2,251,909.54 / 16,008,872.12; 97,910 valid sales in the window with item revenue R$ 13,449,529.68, freight R$ 2,234,177.06 and ticket R$ 137.37; 96,203 delivered, 89,672 on time (93.2%); 98,330 reviewed orders, mean score 4.09. No `.parquet` or `.csv` file listed by Git; `docs/perfil-bronze.md` unchanged.
+  - Log lines: `step=silver table=fato_pedido rows=99441 duration=0.37s`; `table=fato_item_pedido rows=112650 duration=0.19s`; `table=fato_pagamento rows=103886 duration=0.12s`; `table=fato_avaliacao rows=99224 duration=0.26s`; `step=silver tables=9 rows=567320 duration=1.53s`
+  - Raw output: terminal of the session, not stored
+
+## Delivery summary
+
+The silver layer now has its nine tables: the four facts were added to `pipeline/silver.py`, typed, at the declared grain, with the business definitions applied as columns and no bronze row filtered out. Quality checks and reconciliation (fj-008) remain. Delivery entry: `ledger/deliveries/2026-12-28-fj-007-silver-facts.md`.
+
+- **Evidence (from `## Execution evidence`):** red step 11 failed, 12 passed; then `uv run pytest` 62 passed, Ruff check and format check clean. Real data run by the agent: row counts, money totals and official numbers match the plan in every line; no data file listed by Git.
+- **Notes promoted:** none to promote (`No deviations from plan.`).
+- **Learnings and decisions:** none; the definitions already have their ledger entries (fj-005).
+- **Idea Bank:** I2 stays In Progress (open tasks remain)
