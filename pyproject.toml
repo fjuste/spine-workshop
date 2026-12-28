@@ -1,0 +1,27 @@
+[project]
+name = "vivalar-medalhao"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=2.0.1",
+    "plotly>=7.3.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Vendored agent tooling and documentation are not project code.
+extend-exclude = [".agents", ".claude", ".cursor", ".opencode", ".spine", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

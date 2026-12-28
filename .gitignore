@@ -2,3 +2,8 @@
 
 # Data archives stay out of Git
 *.zip
+
+# Local data and Python artifacts
+/data/
+.venv/
+__pycache__/

@@ -75,3 +75,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | G1–G3, I1–I9 | Initial fill by `/spine-roadmap`: 3 goals due the same day, 9 ideas scored |
 | 2026-12-28 | I1–I3 | Idea Bank consolidated from 9 ideas to one per goal, so each goal runs as one epic; ICE re-scored |
 | 2026-12-28 | I1 | Epic fj-E01 planned with 4 tasks (In Progress) |
+| 2026-12-28 | I1 | Harvested task fj-001-project-scaffolding — still In Progress (open tasks remain) |

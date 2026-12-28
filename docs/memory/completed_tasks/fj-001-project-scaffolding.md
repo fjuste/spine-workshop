@@ -2,7 +2,7 @@
 task_id: fj-001
 title: Project scaffolding and raw data layout
 goal: A uv project with pytest and Ruff configured, and the 9 CSVs in data/raw outside Git.
-status: PLANNING
+status: DONE
 tags:
   - area/infra
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E01
 depends_on: []
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -262,21 +262,38 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — out-of-scope — `docs/memory/global/tech-context.md` (says nothing is scaffolded, lists the `.gitignore` gap) and `system-patterns.md` (says no planned path exists) are now partly stale; updating `global/` needs the pilot's approval. → suggested task
+- 2026-12-28 — environment — No `origin` remote is configured, so `task start` warns "offline" and works on the local `develop`. → no promotion
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest`
+- `uv sync --locked`
+- `uv run ruff check .` and `uv run ruff format --check .`
+- `git status --porcelain --untracked-files=all | grep -E '\.(csv|parquet)$|datasets/'`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- pytest: 9 passed, 0 failed (collected from `tests/` only). Red first: 5 failed / 4 passed before the implementation, 2 failed / 7 passed after the ignore rules and data move.
+- `uv sync --locked` exit 0; Ruff check: all checks passed; format check: 2 files already formatted.
+- Git data check: no output (grep exit 1).
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-001-project-scaffolding (uncommitted)
+  - Command: `sha256sum` of `datasets/*.csv`, `mv -n` to `data/raw/`, `sha256sum -c`, `rmdir datasets`
+  - Summary: 9 of 9 files OK after the move; `data/raw` holds 9 CSVs; `datasets/` no longer exists.
+  - Raw output: session scratchpad only (checksum list `fj-001-raw.sha256`, temporary); result summarized here.
+
+## Delivery summary
+
+The repository is now a uv project (`vivalar-medalhao`, Python 3.11) with locked `duckdb` and `plotly` (runtime) and `pytest` and `ruff` (dev), an importable `pipeline` package, Ruff limited to project code, ignore rules for local data, and the 9 source CSVs in `data/raw`, outside Git. Delivery entry: `ledger/deliveries/2026-12-28-fj-001-project-scaffolding.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 9 passed; `uv sync --locked`, `uv run ruff check .` and `uv run ruff format --check .` exit 0; no data file visible to Git. Data move run by the agent on 2026-12-28: 9 of 9 checksums OK, `datasets/` removed.
+- **Notes promoted:** out-of-scope (stale `global/` narrative) → suggested task, needs pilot approval; environment (no `origin` remote) → no promotion.
+- **Learnings and decisions:** none.
+- **Idea Bank:** I1 stays In Progress (open tasks remain)
