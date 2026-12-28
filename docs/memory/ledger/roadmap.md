@@ -18,6 +18,7 @@ ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice
 | Completed on | Type | ID | Title | Tasks |
 |---|---|---|---|---|
 | 2026-12-28 | Idea | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | fj-001, fj-002, fj-003, fj-004 |
+| 2026-12-28 | Idea | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | fj-005, fj-006, fj-007, fj-008 |
 
 ## Goals
 
@@ -59,7 +60,7 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | ID  | Idea | Goal | ICE | Confidence | Status    | Completed on |
 |-----|------|------|-----|------------|-----------|--------------|
 | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 480 (10×8×6) | 8 | Done | 2026-12-28 |
-| I2  | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 350 (10×7×5) | 7 | In Progress |  |
+| I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 350 (10×7×5) | 7 | Done | 2026-12-28 |
 | I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Candidate |  |
 
 **Scoring basis**
@@ -84,3 +85,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I2 | Harvested task fj-005-definition-records — still In Progress (open tasks remain) |
 | 2026-12-28 | I2 | Harvested task fj-006-silver-dimensions — still In Progress (open tasks remain) |
 | 2026-12-28 | I2 | Harvested task fj-007-silver-facts — still In Progress (open tasks remain) |
+| 2026-12-28 | I2 | Harvested task fj-008-silver-quality-checks → Done |

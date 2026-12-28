@@ -2,7 +2,7 @@
 task_id: fj-008
 title: Silver quality checks and reconciliation
 goal: run.py checks the silver layer, writes every result to data/quality/silver.parquet and stops on an integrity failure.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E02
 depends_on: [fj-005, fj-007]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -857,21 +857,39 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — out-of-scope — `docs/memory/global/system-patterns.md` and `docs/memory/global/tech-context.md` do not describe `pipeline/quality.py`, `data/quality` or the failure policy (integrity failure stops the run, data finding is an alert). Editing `global/` needs the pilot's approval. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_quality.py tests/test_bronze.py` (red step, before `pipeline/quality.py`)
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red step: both files failed at collection with `cannot import name 'quality' from 'pipeline'`.
+- Green: 70 passed; Ruff check `All checks passed!`; format check `14 files already formatted`.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-008-silver-quality-checks` (before commit)
+  - Command: `rm -rf data/bronze data/profile data/silver data/quality`, `uv run python run.py`, then the check script of § Implementation Plan, Task 3, and `git status --porcelain --untracked-files=all`
+  - Summary: exit 0, 9 silver tables, results `35 29 6 0`; alerts 303 (paid differs), 775 (no item), 1 (no payment), 8 (delivered without date), 610 (no category), 166 (prefix without coordinates), as in the contract. No `.parquet` or `.csv` file listed by Git; `docs/perfil-bronze.md` unchanged; `sha256sum -c` on the 9 raw files all OK.
+  - Log lines: `step=quality table=fato_pagamento check="Valor pago difere de itens mais frete" records=303 result=alerta`; `table=fato_pedido check="Pedido sem item" records=775`; `table=fato_pedido check="Pedido sem pagamento" records=1`; `table=fato_pedido check="Pedido entregue sem data de entrega" records=8`; `table=dim_produto check="Produto sem categoria" records=610`; `table=dim_localizacao check="Prefixo de CEP sem coordenadas" records=166`; `step=quality rows=35 ok=29 alerta=6 falha=0 duration=1.38s`
+  - Raw output: terminal of the session, not stored
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-008-silver-quality-checks` (before commit)
+  - Command: `uv run python check_official.py` (Task 4 script, kept outside the repository)
+  - Summary: `OK: 17 figures and 3 totals`, exit 0. Silver price, freight and paid totals R$ 13,591,643.70 / 2,251,909.54 / 16,008,872.12, equal to a direct sum over bronze.
+  - Raw output: terminal of the session, not stored
+
+## Delivery summary
+
+Every run of `run.py` now ends by checking the silver layer against bronze and itself (`pipeline/quality.py`): 29 integrity checks that stop the run after the results are written, and 6 data findings recorded as alerts. This closes epic fj-E02. Delivery entry: `ledger/deliveries/2026-12-28-fj-008-silver-quality-checks.md`.
+
+- **Evidence (from `## Execution evidence`):** red step failed on the missing module; then `uv run pytest` 70 passed, Ruff check and format check clean. Real data run by the agent: exit 0, 9 silver tables, 35 results (29 `ok`, 6 `alerta` with the contract counts); documented figures and money totals match silver.
+- **Notes promoted:** the `out-of-scope` note (global docs without the quality step) → suggested task, pending the pilot's approval.
+- **Learnings and decisions:** none.
+- **Idea Bank:** I2 → Done

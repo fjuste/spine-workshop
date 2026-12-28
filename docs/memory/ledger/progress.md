@@ -1,15 +1,16 @@
 ---
 # Recommended next step, written by /spine-harvest and /spine-plan; shown by spine.py brief and the digest.
-next_step: Finish epic fj-E02 with the silver quality checks and reconciliation
-next_command: /spine-execute @docs/memory/epics/fj-E02-one-definition-per-number.md
+next_step: Plan the last epic (G3, gold tables and panel); G1 to G3 are due 2026-12-28
+next_command: /spine-epic G3
 next_alternatives:
-  - /spine-execute @docs/memory/active_tasks/fj-008-silver-quality-checks.md
+  - /spine-roadmap --review
 ---
 # Progress
 
 > Current state only. Each delivery is one file in `ledger/deliveries/` (list: `ledger/deliveries/INDEX.md`).
 
 ## Current state
-- In flight: epic fj-E02 (I2). fj-005 done (6 definitions in `docs/definicoes.md`), fj-006 done (5 silver dimensions), fj-007 done (4 silver facts); fj-008 remains. Epic fj-E01 (I1) done.
+- In flight: nothing. Epics fj-E01 (I1) and fj-E02 (I2) done: bronze, profile, 6 definitions, 9 silver tables and 35 quality checks (29 ok, 6 alerta) on every `run.py`.
 - Blocked: nothing. Sales and operations have not confirmed the definitions.
-- Next: fj-008 silver quality checks and reconciliation. Goals due 2026-12-28.
+- Pending approval: `system-patterns.md` and `tech-context.md` do not describe silver or the quality checks.
+- Next: I3 (gold and panel). G1 and G2 await `/spine-roadmap --review`. Goals due 2026-12-28.
