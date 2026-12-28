@@ -10,7 +10,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from pipeline import gold, ingest, silver
+from pipeline import gold, ingest, profile, quality, silver
 
 Cell = str | int | float | bool | D | date | None
 
@@ -169,26 +169,226 @@ CONTRACT: dict[str, tuple[list[tuple[str, str]], int]] = {
         ],
         3,
     ),
+    "gold_entrega_promessa": (
+        [
+            ("ano_mes", "VARCHAR"),
+            ("uf", "VARCHAR"),
+            ("status", "VARCHAR"),
+            ("venda_valida", "BOOLEAN"),
+            ("pedidos", "BIGINT"),
+            ("pedidos_entregues", "BIGINT"),
+            ("entregues_no_prazo", "BIGINT"),
+            ("soma_dias_atraso", "BIGINT"),
+            ("soma_prazo_prometido", "BIGINT"),
+            ("soma_prazo_real", "BIGINT"),
+        ],
+        3,
+    ),
+    "gold_satisfacao_atraso": (
+        [
+            ("ano_mes", "VARCHAR"),
+            ("uf", "VARCHAR"),
+            ("faixa_atraso", "VARCHAR"),
+            ("pedidos_avaliados", "BIGINT"),
+            ("soma_nota", "BIGINT"),
+            ("qtd_nota_1", "BIGINT"),
+            ("qtd_nota_2", "BIGINT"),
+            ("qtd_nota_3", "BIGINT"),
+            ("qtd_nota_4", "BIGINT"),
+            ("qtd_nota_5", "BIGINT"),
+        ],
+        3,
+    ),
+    "gold_avaliacao_categoria": (
+        [
+            ("ano_mes", "VARCHAR"),
+            ("uf", "VARCHAR"),
+            ("categoria", "VARCHAR"),
+            ("pedidos_avaliados", "BIGINT"),
+            ("soma_nota", "BIGINT"),
+            ("notas_1_2", "BIGINT"),
+            ("notas_4_5", "BIGINT"),
+        ],
+        3,
+    ),
+    "gold_termos_avaliacao": (
+        [
+            ("ano_mes", "VARCHAR"),
+            ("uf", "VARCHAR"),
+            ("termo", "VARCHAR"),
+            ("ocorrencias", "BIGINT"),
+        ],
+        3,
+    ),
+    "gold_conciliacao": (
+        [
+            ("ano_mes", "VARCHAR"),
+            ("status", "VARCHAR"),
+            ("venda_valida", "BOOLEAN"),
+            ("receita_itens", MONEY),
+            ("receita_frete", MONEY),
+            ("valor_pago", MONEY),
+            ("diferenca", MONEY),
+            ("pedidos_divergentes", "BIGINT"),
+            ("pedidos_sem_item", "BIGINT"),
+            ("pedidos_sem_pagamento", "BIGINT"),
+        ],
+        2,
+    ),
+    "gold_qualidade_dados": (
+        [
+            ("camada", "VARCHAR"),
+            ("tabela", "VARCHAR"),
+            ("verificacao", "VARCHAR"),
+            ("registros_afetados", "BIGINT"),
+            ("resultado", "VARCHAR"),
+            ("executado_em", "VARCHAR"),
+        ],
+        3,
+    ),
+    "gold_perfil": (
+        [
+            ("camada", "VARCHAR"),
+            ("tabela", "VARCHAR"),
+            ("coluna", "VARCHAR"),
+            ("linhas", "BIGINT"),
+            ("nulos", "BIGINT"),
+            ("pct_nulos", "DOUBLE"),
+            ("distintos", "BIGINT"),
+            ("duplicadas_na_chave", "BIGINT"),
+            ("executado_em", "VARCHAR"),
+        ],
+        3,
+    ),
 }
 
+# Orders for the delivery, review and reconciliation rules. Order aN is of person uN.
+DELIVERY_ORDERS = [
+    # (order, status, purchase date, delivery date or "", promised date)
+    ("a1", "delivered", "2017-03-01", "2017-03-08", "2017-03-20"),
+    ("a2", "delivered", "2017-03-02", "2017-03-20 18:00:00", "2017-03-20"),
+    ("a3", "delivered", "2017-03-03", "2017-03-13", "2017-03-10"),
+    ("a4", "delivered", "2017-03-04", "2017-03-19", "2017-03-14"),
+    ("a5", "delivered", "2017-03-05", "2017-03-23", "2017-03-15"),
+    ("a6", "delivered", "2017-03-06", "", "2017-03-20"),
+    ("a7", "canceled", "2017-03-07", "2017-03-30", "2017-03-10"),
+    ("a8", "shipped", "2017-03-08", "", "2017-03-20"),
+    # Outside the window.
+    ("a9", "delivered", "2018-09-02", "2018-09-20", "2018-09-10"),
+]
 
-def build(tmp_path: Path) -> Path:
-    """Ingest the sample rows, build silver and gold, and return the gold folder."""
-    raw_dir = tmp_path / "raw"
+
+def rows_of(*tables: tuple[str, list[str]]) -> dict[str, list[str]]:
+    """Return the sample rows with the data rows of some tables replaced."""
+    return SAMPLES | {table: [SAMPLES[table][0], *rows] for table, rows in tables}
+
+
+def moment(day: str) -> str:
+    """Add midnight to a date without a time."""
+    return day if not day or " " in day else f"{day} 00:00:00"
+
+
+DELIVERY = rows_of(
+    (
+        "orders",
+        [
+            f"{order}|c{order[1]}|{status}|{bought} 10:00:00|||{moment(got)}|{moment(promised)}"
+            for order, status, bought, got, promised in DELIVERY_ORDERS
+        ],
+    ),
+    (
+        "customers",
+        [
+            f"c{n}|u{n}|01000|city a|{'RJ' if n in (4, 5) else 'SP'}"
+            for n in range(1, len(DELIVERY_ORDERS) + 1)
+        ],
+    ),
+    (
+        "products",
+        [*SAMPLES["products"][1:], "p3|bebes|40|287|1|225|16|10|14"],
+    ),
+    (
+        "order_items",
+        [
+            f"{order}|{item}|{product}|s1|2017-03-10 00:00:00|{price}|{freight}"
+            for order, item, product, price, freight in (
+                ("a1", 1, "p1", "10.00", "1.00"),
+                ("a1", 2, "p1", "10.00", "1.00"),
+                ("a1", 3, "p3", "5.00", "0.50"),
+                ("a2", 1, "p1", "20.00", "2.00"),
+                ("a3", 1, "p2", "30.00", "3.00"),
+                ("a4", 1, "p3", "40.00", "4.00"),
+                ("a5", 1, "p1", "50.00", "5.00"),
+                ("a6", 1, "p1", "60.00", "6.00"),
+                ("a8", 1, "p1", "80.00", "8.00"),
+                ("a9", 1, "p1", "90.00", "9.00"),
+            )
+        ],
+    ),
+    (
+        "order_payments",
+        [
+            "a1|1|credit_card|1|27.50",
+            # One cent over: not divergent.
+            "a2|1|boleto|1|22.01",
+            "a3|1|boleto|1|33.02",
+            "a4|1|credit_card|1|40.00",
+            "a4|2|voucher|1|4.00",
+            "a5|1|credit_card|1|50.00",
+            "a6|1|boleto|1|66.00",
+            "a7|1|voucher|1|12.00",
+            "a9|1|boleto|1|99.00",
+        ],
+    ),
+    (
+        "order_reviews",
+        [
+            f"{review}|{order}|{score}|||2017-04-01 00:00:00|2017-04-0{review[1]} 12:00:00"
+            for review, order, score in (
+                ("r1", "a1", 1),
+                ("r2", "a1", 5),
+                ("r3", "a2", 4),
+                ("r4", "a3", 3),
+                ("r5", "a4", 2),
+                ("r6", "a5", 1),
+                ("r7", "a7", 1),
+                ("r9", "a9", 1),
+            )
+        ],
+    ),
+)
+
+
+def run_gold(root: Path) -> dict[str, int]:
+    """Run gold over the layers under root, never over the local data."""
+    return gold.run(root / "silver", root / "gold", root / "quality", root / "profile")
+
+
+def build(root: Path, samples: dict[str, list[str]]) -> Path:
+    """Run every layer over the sample rows and return the gold folder."""
+    raw_dir = root / "raw"
     raw_dir.mkdir()
-    for table, rows in SAMPLES.items():
+    for table, rows in samples.items():
         with (raw_dir / ingest.SOURCES[table]).open("w", encoding="utf-8", newline="") as handle:
             csv.writer(handle).writerows(row.split("|") for row in rows)
-    ingest.run(raw_dir, tmp_path / "bronze")
-    silver.run(tmp_path / "bronze", tmp_path / "silver")
-    gold.run(tmp_path / "silver", tmp_path / "gold")
-    return tmp_path / "gold"
+    ingest.run(raw_dir, root / "bronze")
+    profile.run(root / "bronze", root / "profile", root / "perfil-bronze.md")
+    silver.run(root / "bronze", root / "silver")
+    quality.run(root / "bronze", root / "silver", root / "quality")
+    run_gold(root)
+    return root / "gold"
 
 
 @pytest.fixture
 def gold_dir(tmp_path: Path) -> Path:
     """Gold folder built from the sample rows."""
-    return build(tmp_path)
+    return build(tmp_path, SAMPLES)
+
+
+@pytest.fixture
+def delivery_dir(tmp_path: Path) -> Path:
+    """Gold folder built from the delivery and review rows."""
+    return build(tmp_path, DELIVERY)
 
 
 def read(gold_dir: Path, table: str) -> tuple[list[tuple[str, str]], list[tuple[Cell, ...]]]:
@@ -223,11 +423,11 @@ def test_table_is_typed_at_its_grain(gold_dir: Path, table: str) -> None:
             assert value is not None or name in {"latitude", "longitude"}, name
 
 
-def test_rerun_writes_the_same_rows(tmp_path: Path, gold_dir: Path) -> None:
+def test_rerun_writes_the_same_rows(gold_dir: Path) -> None:
     """Gold is rebuilt from silver, so a second run changes nothing."""
     first = {table: read(gold_dir, table) for table in gold.TABLES}
 
-    counts = gold.run(tmp_path / "silver", gold_dir)
+    counts = run_gold(gold_dir.parent)
 
     assert {table: read(gold_dir, table) for table in gold.TABLES} == first
     assert counts == {table: len(rows) for table, (_, rows) in first.items()}
@@ -236,7 +436,7 @@ def test_rerun_writes_the_same_rows(tmp_path: Path, gold_dir: Path) -> None:
 def test_logs_step_rows_and_duration(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     """There is one terminal log line per table and one total."""
     caplog.set_level(logging.INFO, logger="pipeline.gold")
-    build(tmp_path)
+    build(tmp_path, SAMPLES)
 
     messages = [r.getMessage() for r in caplog.records if r.name == "pipeline.gold"]
     assert len(messages) == len(gold.TABLES) + 1
@@ -331,3 +531,127 @@ def test_no_monetary_value_is_duplicated_by_a_join(gold_dir: Path) -> None:
     for table in ("gold_vendas", "gold_receita_categoria_mes"):
         assert total(gold_dir, table, "receita_frete") == D("5.40"), table
     assert total(gold_dir, "gold_pagamentos", "valor_pago") == D("77.85")
+    # The whole base: it also holds the order outside the window.
+    assert total(gold_dir, "gold_conciliacao", "receita_itens") == D("158.45")
+    assert total(gold_dir, "gold_conciliacao", "receita_frete") == D("14.40")
+    assert total(gold_dir, "gold_conciliacao", "valor_pago") == D("185.85")
+
+
+def test_delivery_sums_only_delivered_orders(delivery_dir: Path) -> None:
+    """Every order counts; days come from delivered orders with a date, the promised one on time."""
+    assert read(delivery_dir, "gold_entrega_promessa")[1] == [
+        ("2017-03", "RJ", "delivered", True, 2, 2, 0, 13, 20, 33),
+        ("2017-03", "SP", "canceled", False, 1, 0, 0, 0, 0, 0),
+        ("2017-03", "SP", "delivered", True, 4, 3, 2, 3, 44, 35),
+        ("2017-03", "SP", "shipped", True, 1, 0, 0, 0, 0, 0),
+    ]
+
+
+def test_satisfaction_counts_the_valid_score_per_delay_band(delivery_dir: Path) -> None:
+    """Reviewed orders of any status, each once with its latest score."""
+    assert read(delivery_dir, "gold_satisfacao_atraso")[1] == [
+        ("2017-03", "RJ", "4_a_7_dias", 1, 2, 0, 1, 0, 0, 0),
+        ("2017-03", "RJ", "mais_de_7_dias", 1, 1, 1, 0, 0, 0, 0),
+        ("2017-03", "SP", "adiantado", 1, 5, 0, 0, 0, 0, 1),
+        ("2017-03", "SP", "ate_3_dias", 1, 3, 0, 0, 1, 0, 0),
+        ("2017-03", "SP", "no_prazo", 1, 4, 0, 0, 0, 1, 0),
+        ("2017-03", "SP", "sem_entrega", 1, 1, 1, 0, 0, 0, 0),
+    ]
+
+
+def test_category_score_counts_an_order_once_per_category(delivery_dir: Path) -> None:
+    """Two items of one category are one order; two categories are one order in each."""
+    assert read(delivery_dir, "gold_avaliacao_categoria")[1] == [
+        ("2017-03", "RJ", "bebes", 1, 2, 1, 0),
+        ("2017-03", "RJ", "perfumaria", 1, 1, 1, 0),
+        ("2017-03", "SP", "bebes", 1, 5, 0, 1),
+        ("2017-03", "SP", "nao_informado", 1, 3, 0, 0),
+        ("2017-03", "SP", "perfumaria", 2, 9, 0, 2),
+    ]
+
+
+def test_terms_count_reviews_and_drop_rare_words(tmp_path: Path) -> None:
+    """Low scores of the window, one count per review, without rare, stop or house words."""
+    orders = [f"t{n:02d}" for n in range(50)]
+    states = {order: "SP" if n < 30 else "RJ" for n, order in enumerate(orders)}
+    message = "O produto não chegou. Produto RUIM da Lannister, ok"
+    # (order, state, purchase date, score, title, message)
+    reviews = [
+        (
+            order,
+            states[order],
+            "2017-05-01",
+            1 + n % 2,
+            "Péssimo",
+            f"{message} quebrado" if n < 49 else message,
+        )
+        for n, order in enumerate(orders)
+    ]
+    reviews += [
+        ("good", "SP", "2017-05-01", 5, "", "quebrado"),
+        ("late", "SP", "2018-09-02", 1, "", "quebrado"),
+    ]
+    samples = rows_of(
+        (
+            "orders",
+            [
+                f"{order}|c{order}|delivered|{bought} 10:00:00|||"
+                "2018-09-05 00:00:00|2018-09-20 00:00:00"
+                for order, _, bought, *_ in reviews
+            ],
+        ),
+        ("customers", [f"c{order}|u{order}|01000|city a|{uf}" for order, uf, *_ in reviews]),
+        ("order_items", ["t00|1|p1|s1|2017-05-10 00:00:00|10.00|1.00"]),
+        ("order_payments", ["t00|1|boleto|1|11.00"]),
+        (
+            "order_reviews",
+            [
+                f"r{order}|{order}|{score}|{title}|{text}|2018-09-06 00:00:00|2018-09-07 00:00:00"
+                for order, _, _, score, title, text in reviews
+            ],
+        ),
+    )
+
+    rows = read(build(tmp_path, samples), "gold_termos_avaliacao")[1]
+
+    assert rows == [
+        ("2017-05", uf, term, count)
+        for uf, count in (("RJ", 20), ("SP", 30))
+        for term in ("chegou", "pessimo", "produto", "ruim")
+    ]
+
+
+def test_reconciliation_covers_the_whole_base(delivery_dir: Path) -> None:
+    """Every month and order, with the orders without items or payment counted apart."""
+    assert read(delivery_dir, "gold_conciliacao")[1] == [
+        ("2017-03", "canceled", False, D("0.00"), D("0.00"), D("12.00"), D("12.00"), 0, 1, 0),
+        ("2017-03", "delivered", True, D("225.00"), D("22.50"), D("242.53"), D("-4.97"), 2, 0, 0),
+        ("2017-03", "shipped", True, D("80.00"), D("8.00"), D("0.00"), D("-88.00"), 0, 0, 1),
+        ("2018-09", "delivered", True, D("90.00"), D("9.00"), D("99.00"), D("0.00"), 0, 0, 0),
+    ]
+
+
+def test_reconciliation_counts_match_the_quality_findings(delivery_dir: Path) -> None:
+    """Gold and the quality checks find the same orders."""
+    columns = ("pedidos_divergentes", "pedidos_sem_item", "pedidos_sem_pagamento")
+    names = ("Valor pago difere de itens mais frete", "Pedido sem item", "Pedido sem pagamento")
+    findings = {row[2]: row[3] for row in read(delivery_dir, "gold_qualidade_dados")[1]}
+
+    assert [total(delivery_dir, "gold_conciliacao", column) for column in columns] == [2, 1, 1]
+    assert [findings[name] for name in names] == [2, 1, 1]
+
+
+@pytest.mark.parametrize(
+    ("table", "source"),
+    [("gold_qualidade_dados", "quality/silver"), ("gold_perfil", "profile/columns")],
+)
+def test_run_results_are_published_as_they_are(gold_dir: Path, table: str, source: str) -> None:
+    """Gold copies the quality and profile results without changing a value."""
+    columns, rows = read(gold_dir, table)
+    names = ", ".join(name for name, _ in columns)
+    path = str(gold_dir.parent / f"{source}.parquet")
+    with duckdb.connect() as con:
+        written = con.execute(f"SELECT {names} FROM read_parquet(?) ORDER BY ALL", [path])
+
+        assert rows
+        assert rows == written.fetchall()

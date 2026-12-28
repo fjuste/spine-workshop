@@ -91,3 +91,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | G1, G2, I1, I2 | Review: G1 Achieved (13 of 13 items match) and G2 Achieved (6 of 6 definitions recorded and tested in silver). I1 confidence 8 → 10 (ICE 480 → 600), I2 confidence 7 → 9 (ICE 350 → 450); impact confirmed. G3 and I3 unchanged |
 | 2026-12-28 | I3 | Epic fj-E03 planned, 7 tasks for this idea (In Progress) |
 | 2026-12-28 | I3 | Harvested task fj-009-gold-sales-tables — still In Progress (open tasks remain) |
+| 2026-12-28 | I3 | Harvested task fj-010-gold-delivery-review-trust-tables — still In Progress (open tasks remain) |

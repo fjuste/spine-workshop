@@ -2,7 +2,7 @@
 task_id: fj-010
 title: Gold delivery, review and trust tables
 goal: The seven delivery, review and reliability tables of PRD annex D are built in data/gold and match the official numbers and the PRD reconciliation totals.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,8 +15,8 @@ epic: fj-E03
 depends_on: [fj-009]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
-related_learnings: []
+completed_at: 2026-12-28
+related_learnings: [LEARN-001]
 ---
 
 # fj-010-gold-delivery-review-trust-tables
@@ -385,21 +385,50 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
-## Execution evidence
+- 2026-12-28 — deviation — Refresh check against fj-009: `tests/test_gold.py` has `CONTRACT` (not `SCHEMAS`) and the constant `MONEY` (not `money`), and already has a `build(tmp_path)` function and a `total()` helper. Follow the code: `CONTRACT` gets the new tables and `build` gets the `samples` argument. No change to criteria, scope or approach. → no promotion
+- 2026-12-28 — deviation — Task 1 Step 2 gives grain width 4 for `gold_entrega_promessa` and 3 for the others; § Data contract, which the first criterion tests, has 3 key columns for it (`venda_valida` is not grain) and 2 for `gold_conciliacao`. The plan's widths would count a measure as part of the key. Using the contract: 2 for `gold_conciliacao`, 3 for the other six. → no promotion
+- 2026-12-28 — incident — While writing the evidence, a script cut this file at the first mention of the evidence heading, which is inside Task 3 Step 3, and dropped the rest of that step and the execution notes; `task review` blocked. Fix: rebuilt from the committed file plus the status change, the two notes above and the evidence block. → LEARN-001
 
-(Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
+## Execution evidence
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_gold.py` (before the new queries existed)
+- `uv run pytest`
+- `uv run ruff check .`
+- `uv run ruff format --check .`
+- `uv run python run.py`, then the real data check of Task 3
+- `git status --porcelain --untracked-files=all`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red first: 2 failed, 27 errors, all `TypeError` because `run()` took no quality or profile folder.
+- `pytest`: 99 passed (15 new in `tests/test_gold.py`), 0 failed.
+- `ruff check`: all checks passed. `ruff format --check`: 16 files already formatted, after `ruff format` joined one f-string in the new terms test.
+- `run.py`: exit 0; quality 35 checks, 29 ok, 6 alerta, 0 falha; gold built after it.
+- Real data check: every line equal to the expected output of Task 3.
+- `git status`: only the task file, `pipeline/gold.py` and `tests/test_gold.py`; no `.parquet` file.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-010-gold-delivery-review-trust-tables (uncommitted)
+  - Command: `uv run python run.py` and the check of § Implementation Plan, Task 3
+  - Summary: `step=gold` rows `gold_vendas` 1328, `gold_receita_categoria_mes` 24051, `gold_vendas_cidade` 23236, `gold_pagamentos` 2771, `gold_mapa` 17179, `gold_entrega_promessa` 1328, `gold_satisfacao_atraso` 1954, `gold_avaliacao_categoria` 11619, `gold_termos_avaliacao` 22016, `gold_conciliacao` 136, `gold_qualidade_dados` 35, `gold_perfil` 52 (`step=gold tables=12 rows=105705`). Check output, one line per query:
+    - delivery: 99092 96203 89672 69337 2336270 1200308
+    - satisfaction: 98330 402035 11263 3119 8110 18986 56852
+    - category: 74 98404 403207 14152 76102
+    - terms: 269 54462
+    - reconciliation: 13221498.11 13591643.70 15843553.24 16008872.12 165318.88 303 775 1
+    - valid sales of the window months: 13449529.68 2234177.06 15687157.17
+    - quality: 29 6
+    - profile: 52 9
+  - Raw output: terminal of the run; repeat the command to reproduce
+
+## Delivery summary
+
+The gold layer is complete: the seven delivery, review and reliability tables of PRD annex D join the five sales tables in `data/gold`, built from silver and the run's quality and profile results, with no new business definition. Delivery entry: `ledger/deliveries/2026-12-28-fj-010-gold-delivery-review-trust-tables.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 99 passed (15 new); `ruff check` and `ruff format --check` clean; full `run.py` and the Task 3 check over the real data matched every expected line (agent, 2026-12-28).
+- **Notes promoted:** both `deviation` notes stay in the task (no promotion); the `incident` note went to LEARN-001.
+- **Learnings and decisions:** LEARN-001 (task file cut by a script edit); no decision entry, the rules were already decided in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
