@@ -2,7 +2,7 @@
 task_id: fj-012
 title: Reliability tab
 goal: "The panel shows where every number comes from: definitions, reconciliation, quality results, table profile and load date."
-status: PLANNING
+status: DONE
 tags:
   - area/ui
   - area/data
@@ -15,7 +15,7 @@ epic: fj-E03
 depends_on: [fj-010, fj-011]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -171,21 +171,43 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — deviation — Refresh check against fj-010 and fj-011: names, signatures and data contract match the plan. One gap: two assertions of `tests/test_painel.py` (fj-011) listed the whole menu, so any new tab broke them, against the plan's "one new file and its tests". They now check that Vendas is first and the relative order of Vendas, Teste and Outra. The tab itself needs no change to another file; criteria, scope and approach unchanged. → no promotion
+- 2026-12-28 — out-of-scope — `test_run_main_executes_the_steps_in_order` (`tests/test_bronze.py`) stubs four of the six steps of `run.main`, so every `uv run pytest` runs the real `gold.run()` and `painel.run()` over the local data and rewrites the versioned `painel/index.html`, against epic decision 4 (and it needs `data/silver` on disk). Predates this task. Fix: also stub `gold.run` and `painel.run`. Not done here. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_painel_confiabilidade.py` (before the tab existed)
+- `uv run pytest -rs`
+- `uv run ruff check .` and `uv run ruff format --check .`
+- `uv run python run.py`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red first: 8 failed, 1 passed (the phone test, because an unknown `aba` opens Vendas).
+- With the tab: 3 failed. One was a wrong assertion in the new test (the difference is negative on the synthetic data); two were the menu lists of `tests/test_painel.py` (see the `deviation` note).
+- Final: 148 passed, none skipped (9 in `tests/test_painel_confiabilidade.py`, all new). Ruff: all checks passed, 20 files formatted.
+- `run.py`: quality 35 checks, 29 ok, 6 alerta, 0 falha; `step=painel bytes=7910355`.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-012-reliability-tab`, before the delivery commit
+  - Command: `painel_dom.dump` of `painel/index.html#aba=confiabilidade` on the real data, and `painel_dom.dump_phone`
+  - Summary: totals 13221498.11, 13591643.70, 15843553.24, 16008872.12; counts 303, 775, 1; difference 165318.88; bridge 13591643.70, -92183.10, -49930.92, 13449529.68; 35 checks (29 ok, 6 alerta); 9 tables and 52 columns; indicators 13449529.68, 2234177.06, 97910, ticket 137.37, 96203, 93.2%, 24.3 and 12.5 days, 98330, 4.09, 94707 and 3029. All as expected by Task 3. Phone: scroll width 375, client width 375, one column.
+  - Raw output: terminal of the execution session, not kept
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: same
+  - Command: `google-chrome --headless=new --screenshot`, top and bottom of the page at 1366 px and in a 390 px iframe, light and dark
+  - Summary: looked at by the agent: aligned grid, numbers to the right on the desktop, no clipped text, readable grey tags, one column on the phone. The phone captures sample the page, not every row. No person has opened the page in a normal browser.
+  - Raw output: `/tmp/claude-1000/s/422951711902/scratchpad/shots012/` (temporary)
+
+## Delivery summary
+
+The panel now has the Confiabilidade tab: the definition of each indicator with its value on gold, why the totals differ (four totals, divergent orders and the bridge to the official revenue), the 35 quality checks, the profile of the source tables and the load date. It is one new file, `pipeline/painel_assets/tab_confiabilidade.js`, with its tests; `painel/index.html` was regenerated from the real data. Delivery entry: `ledger/deliveries/2026-12-28-fj-012-reliability-tab.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 148 passed (9 new, none skipped); `ruff check` and `ruff format --check` clean; `run.py` with 35 checks (29 ok, 6 alerta). Agent, 2026-12-28: every figure on the real page equals the expected one of Task 3; screenshots at 1366 px and 390 px in both themes. No person has opened the page in a normal browser.
+- **Notes promoted:** the `deviation` note (menu assertions of fj-011) stays in the task; the `out-of-scope` note (`pytest` rewrites the versioned page) is a suggested task.
+- **Learnings and decisions:** none; the choices were already decided in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
