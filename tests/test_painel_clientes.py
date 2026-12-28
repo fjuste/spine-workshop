@@ -1,5 +1,7 @@
 """Acceptance tests for the customers and sellers tab, on synthetic gold."""
 
+import json
+import math
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -37,6 +39,14 @@ NOTES = {
 }
 IGNORED = "Não responde ao filtro: "
 EMPTY = "Sem dados para este filtro."
+# West, south, east and north ends of mainland Brazil, in degrees.
+BRAZIL = (-73.99, -33.75, -34.79, 5.27)
+# Makes each map about as wide as on a phone, in the 1366 px window of the dump.
+NARROW = """
+document.querySelector('main').style.maxWidth = '390px';
+document.head.append(Vivalar.el('style', {}, '.grade > .bloco { grid-column: 1 / -1; }'));
+window.dispatchEvent(new HashChangeEvent('hashchange'));
+"""
 
 # One canceled order: a new customer in MG buying from a new seller in AM.
 EXTRA_ROWS = {
@@ -255,3 +265,29 @@ def test_customers_fits_the_phone_width(page: Path) -> None:
 
     assert int(body.get("data-scroll-width")) <= int(body.get("data-client-width"))
     assert body.get("data-columns") == "1"
+
+
+def mercator(latitude: float) -> float:
+    """Return the vertical Web Mercator position of a latitude, in radians."""
+    return math.log(math.tan(math.pi / 4 + math.radians(latitude) / 2))
+
+
+@pytest.mark.parametrize("script", ["", NARROW], ids=["notebook", "phone"])
+def test_maps_open_with_the_whole_of_brazil(page: Path, script: str) -> None:
+    """The first view holds all of Brazil, which fills most of one side of the map."""
+    root = painel_dom.dump(page, TAB, script=script)
+
+    west, south, east, north = BRAZIL
+    for name in ("mapa_clientes", "mapa_vendedores"):
+        view = json.loads(root.find(f".//div[@data-chart-name='{name}']").get("data-view"))
+        world = 512 * 2 ** view["zoom"]  # Width of the whole globe, in pixels.
+        half_lon = view["width"] / world * 180
+        half_y = view["height"] / world * math.pi
+        middle = mercator(view["lat"])
+        assert view["lon"] - half_lon <= west and east <= view["lon"] + half_lon
+        assert middle - half_y <= mercator(south) and mercator(north) <= middle + half_y
+        filled = max(
+            (east - west) / (2 * half_lon), (mercator(north) - mercator(south)) / (2 * half_y)
+        )
+        assert filled > 0.8
+        assert (view["width"] < 340) == bool(script)

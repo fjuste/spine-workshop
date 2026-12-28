@@ -10,7 +10,7 @@ import duckdb
 import pytest
 
 import run
-from pipeline import ingest, profile, quality, silver
+from pipeline import gold, ingest, painel, profile, quality, silver
 
 # table -> (header line, data lines), exactly as written to the CSV.
 SAMPLES: dict[str, tuple[str, list[str]]] = {
@@ -181,13 +181,15 @@ def test_logs_step_rows_and_duration(
 
 
 def test_run_main_executes_the_steps_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The single entry point runs ingestion, profile, silver and the quality checks."""
+    """The single entry point runs every step, and none of the real ones runs here."""
     calls: list[str] = []
     monkeypatch.setattr(ingest, "run", lambda: calls.append("bronze"))
     monkeypatch.setattr(profile, "run", lambda: calls.append("profile"))
     monkeypatch.setattr(silver, "run", lambda: calls.append("silver"))
     monkeypatch.setattr(quality, "run", lambda: calls.append("quality"))
+    monkeypatch.setattr(gold, "run", lambda: calls.append("gold"))
+    monkeypatch.setattr(painel, "run", lambda: calls.append("painel"))
 
     run.main()
 
-    assert calls == ["bronze", "profile", "silver", "quality"]
+    assert calls == ["bronze", "profile", "silver", "quality", "gold", "painel"]

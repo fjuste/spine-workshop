@@ -41,6 +41,8 @@ const Vivalar = (() => {
   const NUMERIC = new Set(['money', 'int', 'decimal', 'percent', 'days']);
   // Tokens of the series and slices, in order.
   const PALETTE = ['principal', 'tom-2', 'tom-3', 'tom-4', 'apoio'];
+  // Ends of mainland Brazil, in degrees: what a map shows when it opens.
+  const BRAZIL = { west: -73.99, south: -33.75, east: -34.79, north: 5.27 };
   // Value axis of each format; the full Brazilian value is in the hover.
   const AXES = {
     money: { tickprefix: 'R$ ', tickformat: ',.0f' },
@@ -563,11 +565,14 @@ const Vivalar = (() => {
     if (!drawable) return data;
     const categories = axis({ type: 'category', showgrid: false });
     const amounts = axis({ rangemode: 'tozero', ...AXES[kind] });
+    // Plotly drops the label of a bar under 1 px: 1% of the largest is the shortest drawn.
+    const floor = Math.max(...values) / 100;
+    const lengths = values.map(value => value && Math.max(value, floor));
     draw(box, [{
       type: 'bar',
       orientation: horizontal ? 'h' : 'v',
-      x: horizontal ? values : data.x,
-      y: horizontal ? data.x : values,
+      x: horizontal ? lengths : data.x,
+      y: horizontal ? data.x : lengths,
       marker: { color: values.map((_, index) => color(colors[index % colors.length])) },
       text: values.map(value => format(value, kind, { short: true })),
       textposition: 'auto',
@@ -586,6 +591,24 @@ const Vivalar = (() => {
   const unavailableMap = () =>
     el('p', { class: 'sem-dados' }, 'Mapa indisponível neste navegador.');
 
+  // The center and zoom that hold the whole country in a map of this size.
+  function countryView(width, height) {
+    const mercator = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+    const bottom = mercator(BRAZIL.south);
+    const top = mercator(BRAZIL.north);
+    // Pixels of the whole globe; at zoom 0 it is 512 px wide. 16% is left as margin, which
+    // keeps the south above the attribution of the base map.
+    const world = 0.84 * Math.min(
+      (width * 360) / (BRAZIL.east - BRAZIL.west), (height * 2 * Math.PI) / (top - bottom));
+    return {
+      width,
+      height,
+      lon: (BRAZIL.west + BRAZIL.east) / 2,
+      lat: (Math.atan(Math.sinh((bottom + top) / 2)) * 180) / Math.PI,
+      zoom: Math.log2(world / 512),
+    };
+  }
+
   function map(parent, { name, points, format: kind }) {
     // Points without coordinates are not drawn; their value is reported apart.
     const plotted = points.filter(point => point.lat !== null && point.lon !== null);
@@ -598,6 +621,8 @@ const Vivalar = (() => {
     };
     const box = chartBox(parent, name, data, plotted.length > 0);
     if (!plotted.length) return data;
+    const view = countryView(box.clientWidth, 400);
+    box.dataset.view = JSON.stringify(view);
     webgl ??= Boolean(document.createElement('canvas').getContext('webgl2'));
     if (!webgl) {
       box.append(unavailableMap());
@@ -623,12 +648,12 @@ const Vivalar = (() => {
       customdata: plotted.map(point => format(point.value, kind)),
       hovertemplate: '%{text}<br>%{customdata}<extra></extra>',
     }], {
-      height: 400,
+      height: view.height,
       margin: { l: 0, r: 0, t: 0, b: 0 },
       map: {
         style: dark ? 'carto-darkmatter' : 'carto-positron',
-        center: { lat: -14.5, lon: -52 },
-        zoom: 3,
+        center: { lat: view.lat, lon: view.lon },
+        zoom: view.zoom,
       },
     }, { scrollZoom: true }).catch(() => {
       // The base map comes from the network.

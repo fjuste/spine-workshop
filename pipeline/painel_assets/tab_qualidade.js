@@ -110,7 +110,7 @@ function categoryRanking(tab, id, title, subtitle, direction) {
     `Só categorias com ${MIN_AVALIACOES} ou mais pedidos avaliados no filtro; `,
     Vivalar.el('span', { 'data-indicador': 'categorias_fora', 'data-value': leftOut },
       Vivalar.format(leftOut, 'int')),
-    ' ficaram de fora.'));
+    leftOut === 1 ? ' ficou de fora.' : ' ficaram de fora.'));
   Vivalar.table(block.body, { name: id, rows: ranked, columns: [
     { key: 'categoria', label: 'Categoria', format: 'category' },
     { key: 'nota_media', label: 'Nota média', format: 'decimal', bar: true },

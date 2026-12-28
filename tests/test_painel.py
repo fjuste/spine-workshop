@@ -937,3 +937,32 @@ def test_percent_card_compares_in_points(gold_dir: Path, extended_page: Path) ->
     assert shown == f"{'▲' if change > 0 else '▼'} {points} p.p. vs. período anterior"
     note = painel_dom.text(part(card(root, "cidades"), "nota-filtro"))
     assert note == "Não responde ao filtro: Período."
+
+
+SHORT_BAR_TAB = """
+Vivalar.registerTab({
+  id: 'barra', title: 'Barra', icon: '', order: 90, filters: [],
+  render(tab) {
+    const { body } = tab.block({ id: 'barra', title: 'Barra', filters: [] });
+    Vivalar.chart.bars(body, {
+      name: 'barra', format: 'int', labels: ['cheia', 'curta', 'vazia'], values: [1000000, 2, 0],
+    });
+  },
+});
+"""
+
+
+@painel_dom.needs_chrome
+def test_a_bar_too_short_to_see_keeps_its_label(gold_dir: Path, tmp_path: Path) -> None:
+    """A value far below the largest one is still written beside its bar."""
+    assets = tmp_path / "painel_assets"
+    shutil.copytree(painel.ASSETS_DIR, assets)
+    (assets / "tab_barra.js").write_text(SHORT_BAR_TAB, encoding="utf-8")
+    output = tmp_path / "index.html"
+    painel.run(gold_dir, output, assets_dir=assets)
+
+    root = painel_dom.dump(output, "aba=barra")
+
+    box = root.find(".//div[@data-chart-name='barra']")
+    points = [e for e in box.iter("g") if e.get("class") == "point"]
+    assert [painel_dom.text(point) for point in points][:2] == ["1,0 mi", "2"]

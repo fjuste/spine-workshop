@@ -2,7 +2,7 @@
 task_id: fj-015
 title: Acceptance on a clean run
 goal: A clean run with one command gives the 12 gold tables and the panel, the four team questions match between screen and gold, and the display rules are documented.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - area/ui
@@ -16,7 +16,7 @@ epic: fj-E03
 depends_on: [fj-012, fj-013, fj-014]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -56,19 +56,19 @@ Accept epic `fj-E03` and PRD §9 on the finished panel: one command on a clean c
 
 ## Acceptance Criteria (verifiable, TDD-ready)
 
-- [ ] On a clean copy with only `data/raw`, `uv run python run.py` rebuilds bronze, profile, silver, quality, the 12 gold tables and the panel with no manual step, and gold gives the official numbers of the epic.
+- [x] On a clean copy with only `data/raw`, `uv run python run.py` rebuilds bronze, profile, silver, quality, the 12 gold tables and the panel with no manual step, and gold gives the official numbers of the epic.
   - Test: Task 2.
-- [ ] The four team questions of PRD §2.3 show on the rendered page the same numbers as a direct DuckDB query on `data/gold`, without filters and with filters.
+- [x] The four team questions of PRD §2.3 show on the rendered page the same numbers as a direct DuckDB query on `data/gold`, without filters and with filters.
   - Test: the script of Task 3 ends with `failures=0`.
-- [ ] The five tabs show the blocks of PRD §5 without errors, and a block or card that cannot answer a filter says so.
+- [x] The five tabs show the blocks of PRD §5 without errors, and a block or card that cannot answer a filter says so.
   - Test: the block lists and filter notes of the Task 3 script.
-- [ ] Every tab follows PRD §5.1 in both themes at 1366 px and 390 px, without horizontal scroll.
+- [x] Every tab follows PRD §5.1 in both themes at 1366 px and 390 px, without horizontal scroll.
   - Test: the 20 screenshots and the width check of Task 4.
 - [ ] Both base maps are looked at by a person in a normal browser with internet, in both themes. The executor never marks this by itself.
   - Test: name and date of who looked, in `## Execution evidence`; without it the box stays open and the report says "pending".
-- [ ] `docs/definicoes.md` lists the display rules as the code applies them, and adds no business definition.
+- [x] `docs/definicoes.md` lists the display rules as the code applies them, and adds no business definition.
   - Test: each bullet of the section checked against the tab code (Task 1); `git diff docs/definicoes.md` only adds lines.
-- [ ] The versioned page is the one of the accepted run, and `uv run pytest` (no test skipped), `uv run ruff check .` and `uv run ruff format --check .` pass.
+- [x] The versioned page is the one of the accepted run, and `uv run pytest` (no test skipped), `uv run ruff check .` and `uv run ruff format --check .` pass.
   - Test: Task 5.
 
 ## Test Strategy
@@ -310,21 +310,49 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — deviation — Refresh check against fj-012, fj-013 and fj-014: tables, blocks, `data-metric` and chart names match the plan, and the Task 3 script ran unchanged. Mismatch only in the draft text of Task 1, which differed from the code in three places and was corrected: seller map points are per CEP prefix and registered state (epic decision 7); the block is "Categoria mês a mês", not "Evolução mensal"; another status gives zero deliveries and no rates or averages, not "zero". No change to criteria, scope or approach. → no promotion
+- 2026-12-28 — deviation — Four defects reported by fj-012, fj-013 and fj-014 fixed here, each with a test that failed first, before the clean run: the entry point test stubs `gold.run` and `painel.run` (it rewrote the versioned page); the maps open fitted to Brazil (`countryView` in `core.js`, the view also in `data-view`); "1 ficou de fora" in the singular; a bar under 1% of the largest is drawn at 1%, so it keeps its label (label, hover and `data-chart` keep the true value). One sentence added to the display rules: the map opens showing the whole of Brazil. → no promotion
+- 2026-12-28 — environment — A 1 px `marker.line` does not keep a zero pixel bar in Plotly 7.3 bar traces: the label is still dropped. → no promotion
+- 2026-12-28 — deviation — Task 4 Step 3 (a person looks at both base maps in a normal browser) not done: the run is unattended. The box stays open, pending. The agent drew the maps with headless Chrome and software WebGL, which does not satisfy the criterion. → no promotion
+- 2026-12-28 — out-of-scope — The subtitle of both maps in `tab_clientes.js` says one point per CEP prefix; 17 prefixes hold sellers of more than one registered state and get one point per state. The display rules say so; the screen text was left as it is. → suggested task
+- 2026-12-28 — incident — Every `uv run pytest` rewrote the versioned `painel/index.html`: the entry point test stubbed the four steps that existed, and `gold.run` and `painel.run` joined `run.main` later, so the test ran them over the local data. Fix: stub both and expect the six steps. → LEARN-004
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- On the clean clone: `uv sync`, `uv run python run.py`, `uv run pytest -q -rs`
+- On the branch: `uv run pytest -q -rs`, `uv run ruff check .`, `uv run ruff format --check .`
+- Task 2 Step 2 queries and `aceite.py` (Task 3) against the clean clone
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Clean clone: 234 passed, none skipped; the page of the run was not rewritten by the tests. Branch: 234 passed, none skipped; `ruff check` all passed, 23 files formatted; `painel/index.html` unchanged by the suite (same SHA-256 before and after).
+- Each of the four fixes had a test that failed first (entry point steps, map view at notebook and phone width, singular cutoff sentence, short bar label).
+- Clean run: `step=gold tables=12 rows=105705 duration=0.98s`, `step=painel bytes=7928858 duration=0.34s`; quality 35 checks, 29 ok, 6 alerta, 0 falha; `git status` showed only the copied working tree files and `painel/index.html`.
+- Official numbers on the clean gold, all as in the epic: 97910 orders, 13449529.68 item revenue, 2234177.06 freight, ticket 137.37; 96203 delivered, 89672 on time (93.2%); 98330 reviewed, mean 4.09; 94707 customers (265 without coordinates), 3029 sellers (7); 13221498.11, 13591643.70, 15843553.24, 16008872.12; 303 divergent, 775 without items, 1 without payment.
+- Screen against gold: `checked=105 failures=0`, over three filter states and five tabs; the filter notes name every filter a card or block does not answer.
+- Display rules: each bullet checked against `pipeline/gold.py` and the `tab_*.js` files; 35 of 3029 sellers, 24.3 and 24.4 days confirmed by query; `git diff docs/definicoes.md` only adds lines.
 
 **Manual / external evidence:** (one entry per run; omit when none)
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-015-panel-acceptance`, before the delivery commit
+  - Command: `google-chrome --headless=new --screenshot`, 1366×2400 and a 390 px iframe of height 5000, light and dark, five tabs (20 shots); `painel_dom.dump_phone` per tab
+  - Summary: looked at by the agent: brand and load date, main number first, at most four cards, aligned grid, coral only on "Atrasado", one column on the phone; scroll width 375 = client width 375 on every tab. Maps read "Mapa indisponível" in these shots (no WebGL with `--disable-gpu`). The narrow score bars keep small labels on the phone. Mouse hover not looked at.
+  - Raw output: `shots015/` in the session scratch folder (temporary)
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: same
+  - Command: screenshots over the DevTools pipe with `--use-angle=swiftshader`, 1366 px and 390 px, light and dark
+  - Summary: both base maps drawn, the whole of Brazil in the first view, no page error. This does not satisfy the person's check.
+  - Raw output: `probe/maps/` in the session scratch folder (temporary)
+- Base maps looked at by a person in a normal browser: **pending** (nobody to ask during this run).
+
+## Delivery summary
+
+The epic fj-E03 is accepted on everything a run without a person can check: one command on a clean clone rebuilds the 12 gold tables and the panel, the screen matches gold with and without filters, `docs/definicoes.md` lists the display rules, and `painel/index.html` is the page of that run. Four defects from the tab tasks are fixed. A person still has to look at the base maps in a normal browser. Delivery entry: `ledger/deliveries/2026-12-28-fj-015-panel-acceptance.md`.
+
+- **Evidence (from `## Execution evidence`):** 234 passed, none skipped, on the clean clone and on the branch; `ruff check` and `ruff format --check` clean; official numbers match; screen against gold `checked=105 failures=0`. Agent, 2026-12-28: 20 screenshots and software WebGL maps. The person's check of the base maps is pending.
+- **Notes promoted:** the `incident` note went to LEARN-004; the `out-of-scope` note is a suggested task; the `deviation` and `environment` notes stay in the task (no promotion).
+- **Learnings and decisions:** LEARN-004; no decision entry, the changes are easy to reverse and the display rules were decided in epic fj-E03.
+- **Idea Bank:** I3 → Done

@@ -21,6 +21,7 @@ ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice
 | 2026-12-28 | Goal | G2 | One definition per number | — |
 | 2026-12-28 | Idea | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | fj-001, fj-002, fj-003, fj-004 |
 | 2026-12-28 | Idea | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | fj-005, fj-006, fj-007, fj-008 |
+| 2026-12-28 | Idea | I3 | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | fj-009, fj-010, fj-011, fj-012, fj-013, fj-014, fj-015 |
 
 ## Goals
 
@@ -63,7 +64,7 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 |-----|------|------|-----|------------|-----------|--------------|
 | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 600 (10×10×6) | 10 | Done | 2026-12-28 |
 | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 450 (10×9×5) | 9 | Done | 2026-12-28 |
-| I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | In Progress |  |
+| I3 | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Done | 2026-12-28 |
 
 **Scoring basis**
 - Impact: 10 on all three, since each idea is the whole path to its goal's outcome metric.
@@ -96,3 +97,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I3 | Harvested task fj-012-reliability-tab — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-013-logistics-quality-tabs — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-014-customers-sellers-maps-tab — still In Progress (open tasks remain) |
+| 2026-12-28 | I3 | Harvested task fj-015-panel-acceptance → Done |

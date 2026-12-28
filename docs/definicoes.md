@@ -122,3 +122,21 @@ Do total da base à receita oficial †:
 
 - Primeiro endereço: fica velho quando a pessoa se muda.
 - Endereço da pessoa também nos pedidos: moveria vendas antigas para o estado atual do cliente.
+
+## Regras de exibição do painel
+
+Estas regras dizem como o painel mostra os números. Nenhuma delas cria ou muda uma definição de negócio.
+
+- **Período.** O painel cobre o período de análise (definição 4). Só a aba Confiabilidade mostra a base inteira (conciliação) e a carga atual (verificações e perfil).
+- **Filtros.** O painel abre no período inteiro. O status começa em "Vendas válidas" (definição 2); ao escolher um status, só ele aparece. O bloco ou cartão que não responde a um filtro diz isso na tela.
+- **Variação.** Compara com o período imediatamente anterior, de mesma duração, quando ele cabe nos dados; senão, "sem período anterior". Valores e contagens variam em %, percentuais em pontos percentuais. Sem valor para comparar, "sem base para comparar".
+- **Estado do cliente.** Nas vendas é o endereço do pedido; nos cartões, mapa e ranking de clientes é o da última compra (definição 6).
+- **Clientes e vendedores.** Contam quem tem ao menos uma venda válida em todo o período de análise; não respondem a período nem a status. Cidades e estados atendidos são os de entrega dos pedidos do filtro; cidade é o par estado e nome.
+- **Estado do vendedor.** É o do cadastro, e não o indicado pelo prefixo do CEP (diferem em 35 de 3.029 vendedores †).
+- **Mapas.** Um ponto por prefixo de CEP; onde há vendedores de mais de um estado de cadastro no mesmo prefixo, um ponto por estado. Quem está em prefixo sem coordenada fica fora do mapa, e a tela diz quantos. O mapa abre mostrando o Brasil inteiro.
+- **Categorias em Vendas.** Um pedido conta uma vez em cada categoria que contém, então os pedidos não se somam entre categorias; o ticket da categoria é a receita dela dividida por esses pedidos. O filtro de categoria destaca a escolhida nas listas das 10 maiores e 10 menores, sem recortá-las. O bloco "Categoria mês a mês" mostra a escolhida ou, sem escolha, a de maior receita.
+- **Pagamentos.** Mostram o valor pago, que não é receita. As parcelas são a média por transação. Um pedido pode usar mais de uma forma.
+- **Logística.** Prazos e atraso usam só pedidos entregues com data; com outro status escolhido, a contagem de entregas é zero e as taxas e médias ficam sem valor. "Pedidos por status" mostra todos os status. O prazo prometido no período de análise é 24,3 dias; os 24,4 da definição 3 são da base inteira.
+- **Qualidade.** Usa uma nota por pedido, em qualquer status, e responde só a período e estado do cliente.
+- **Categorias mais bem e mais mal avaliadas.** Entram só as com 50 ou mais pedidos avaliados no filtro; a tela diz quantas ficaram de fora.
+- **Termos dos comentários.** Contam as avaliações de nota 1 ou 2 com o termo, uma vez cada, sem acentos, com três letras ou mais, sem palavras de ligação nem os nomes fictícios que a fonte usa no lugar de empresas. Só entram termos presentes em 50 ou mais avaliações do período inteiro; a tela mostra os 20 mais frequentes. O texto dos comentários não vai para o painel.

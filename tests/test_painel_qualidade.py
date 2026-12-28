@@ -257,8 +257,9 @@ def left_out(root: ElementTree.Element, name: str, number: int) -> None:
     found = block(root, name)
     element = found.find(".//*[@data-indicador='categorias_fora']")
     assert element.get("data-value") == str(number)
+    verb = "ficou" if number == 1 else "ficaram"
     assert (
-        f"Só categorias com 50 ou mais pedidos avaliados no filtro; {number} ficaram de fora."
+        f"Só categorias com 50 ou mais pedidos avaliados no filtro; {number} {verb} de fora."
         in painel_dom.text(found)
     )
 
