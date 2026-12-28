@@ -2,7 +2,7 @@
 task_id: fj-009
 title: Gold sales, payments and map tables
 goal: The five sales, payments and map tables of PRD annex D are built in data/gold from silver and match the official numbers.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E03
 depends_on: []
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -377,21 +377,40 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
-## Execution evidence
+No deviations from plan.
 
-(Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
+## Execution evidence
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_gold.py` (before `pipeline/gold.py` existed)
+- `uv run pytest`
+- `uv run ruff check .`
+- `uv run ruff format --check .`
+- `uv run python run.py`, then the real data check of Task 3
+- `git status --porcelain --untracked-files=all`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red first: collection error, `cannot import name 'gold' from 'pipeline'`.
+- `pytest`: 84 passed (14 new in `tests/test_gold.py`), 0 failed.
+- `ruff check`: all checks passed. `ruff format --check`: 16 files already formatted.
+- `run.py`: exit 0; quality 35 checks, 29 ok, 6 alerta, 0 falha; gold built after it.
+- Real data check: every line equal to the expected output of Task 3.
+- `git status`: no `.parquet` file listed.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-009-gold-sales-tables (uncommitted)
+  - Command: `uv run python run.py` and the check of § Implementation Plan, Task 3
+  - Summary: rows `gold_vendas` 1328, `gold_receita_categoria_mes` 24051, `gold_vendas_cidade` 23236, `gold_pagamentos` 2771, `gold_mapa` 17179 (`step=gold tables=5 rows=68565`). Valid sales: 97910 orders, 111752 items, 13449529.68 item revenue, 2234177.06 freight, ticket 137.37; category 98982 `pedidos`, 98706 `pedidos_unicos`; 4296 cities; 102259 transactions, 15687157.17 paid, 291699 installments; map 14948 customer rows with 94707 people (265 without coordinates), 2231 seller rows with 3029 sellers (7 without); all statuses 99092 orders, 112279 items, 13541712.78 and 2244490.79.
+  - Raw output: terminal of the run; repeat the command to reproduce
+
+## Delivery summary
+
+The gold layer now exists with the five sales, payments and map tables of PRD annex D (plus `pedidos_unicos`, pilot decision 6 of the epic), built from silver on every `run.py`. Delivery entry: `ledger/deliveries/2026-12-28-fj-009-gold-sales-tables.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 84 passed (14 new); `ruff check` and `ruff format --check` clean; full `run.py` and the Task 3 check over the real data matched every expected line (agent, 2026-12-28).
+- **Notes promoted:** none to route (`No deviations from plan.`).
+- **Learnings and decisions:** none. Pilot decisions 6 and 7 stay recorded with their reasons in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
