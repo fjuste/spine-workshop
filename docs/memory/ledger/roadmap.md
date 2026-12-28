@@ -81,3 +81,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I1 | Harvested task fj-003-bronze-profile — still In Progress (open tasks remain) |
 | 2026-12-28 | I1 | Harvested task fj-004-reference-checks → Done |
 | 2026-12-28 | I2 | Epic fj-E02 planned, 4 tasks for this idea (In Progress) |
+| 2026-12-28 | I2 | Harvested task fj-005-definition-records — still In Progress (open tasks remain) |

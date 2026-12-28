@@ -2,7 +2,7 @@
 task_id: fj-005
 title: Business definition records
 goal: The 6 business definitions are documented in Portuguese for the client and as ledger decisions, each with its profile evidence.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - type/docs
@@ -14,7 +14,7 @@ epic: fj-E02
 depends_on: []
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -465,21 +465,34 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+No deviations from plan.
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run python check_definicoes.py` (one-off script of Task 1, kept outside the repository), before and after writing `docs/definicoes.md`
+- `awk … fj-005-definition-records.md | diff - docs/definicoes.md` (Task 1 Step 4)
+- `python3 .spine/scripts/spine.py memory index` and `python3 .spine/scripts/spine_validate.py memory`
+- `grep -c '^- \[Open\]' docs/memory/global/tech-context.md`
+- `git diff --stat develop -- <the two older decision entries>` and `git status --porcelain -- pipeline run.py tests`
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red step: the script failed with `FileNotFoundError` for `docs/definicoes.md`.
+- Green: `OK: 17 figures, 6 definitions`, exit 0; the `diff` printed nothing.
+- Memory validator: `decisions/: OK (8 entries, INDEX.md up to date)`, no `WARNING:`; glossary 2,880 and `tech-context.md` 2,174 of 3,000 characters.
+- `[Open]` count: `2`. Older decision entries and pipeline files: no change.
+- pytest 39 passed; ruff check and ruff format check clean.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+## Delivery summary
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+The 6 business definitions are recorded in `docs/definicoes.md` (Portuguese, for the client) and in six ledger decisions; the domain glossary and `tech-context.md` no longer treat them as open. No pipeline code changed. Delivery entry: `ledger/deliveries/2026-12-28-fj-005-definition-records.md`.
+
+- **Evidence (from `## Execution evidence`):** one-off check of the document against bronze failed first, then `OK: 17 figures, 6 definitions`; the `diff` with the approved text is empty; `uv run pytest` 39 passed; Ruff check and format check clean; memory validator without warnings. No manual or external run.
+- **Notes promoted:** none to route (`No deviations from plan.`).
+- **Learnings and decisions:** no learnings. Decisions, written during execution: `2026-12-28-official-revenue-item-price`, `2026-12-28-sales-exclude-canceled-unavailable`, `2026-12-28-delay-against-promised-date`, `2026-12-28-analysis-window-2017-01-2018-08`, `2026-12-28-latest-answer-score-per-order`, `2026-12-28-customer-address-latest-purchase`.
+- **Idea Bank:** I2 stays In Progress (open tasks remain)

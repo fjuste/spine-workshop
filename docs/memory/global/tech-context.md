@@ -1,7 +1,7 @@
 ---
 summary: >-
   Setup and run commands, dependencies, local-only constraints, security,
-  testing and logging choices, plus open definitions and data risks. Open
+  testing and logging choices, plus open points and data risks. Open
   before setting up the environment, planning silver or touching raw data.
 ---
 
@@ -31,12 +31,7 @@ Python 3.11, DuckDB (SQL over Parquet), Plotly (embedded in the HTML), uv with `
 None for the pipeline. The Kaggle CLI reads its own token; never commit it.
 
 ## Known Risks
-- [Open] Official revenue, with sales — impact: silver measures, all sales numbers.
-- [Open] Delay basis, promised date (PRD default) or shipping deadline, with operations — impact: `gold_entrega_promessa`, `gold_satisfacao_atraso`.
-- [Open] Which order statuses, cancelled included, enter each indicator — impact: every gold table.
-- [Open] Analysis window, suggested 2017-01 to 2018-08 — impact: trends.
-- [Open] Review grain: `review_id` repeats and 547 orders have several; annex G keeps the latest per order — impact: `fato_avaliacao`.
-- [Open] Address of a person with several CEP prefixes; the PRD sets no rule — impact: `dim_cliente`, `gold_mapa`.
+- The 6 business definitions were decided by the pilot on behalf of the client, not confirmed with sales and operations (`docs/definicoes.md`, DEC 2026-12-28 entries) — a change is made in silver only.
 - [Open] Corporate BI tool at Vivalar — impact: panel is final or a bridge.
 - [Open] Coral `#E36414` has 3.44:1 contrast on white, below the 4.5:1 rule of PRD 5.1 — impact: light theme alert text.
 - License: Olist data is CC BY-NC-SA 4.0. Use is non-commercial with attribution; commercial use needs other data or permission.
