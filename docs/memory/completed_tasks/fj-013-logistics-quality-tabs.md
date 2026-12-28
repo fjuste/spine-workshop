@@ -2,7 +2,7 @@
 task_id: fj-013
 title: Logistics and quality tabs
 goal: Operations reads how much of the delivery promise is kept and customer service how the score varies with delay, with the same numbers as a direct gold query.
-status: PLANNING
+status: DONE
 tags:
   - area/ui
   - area/data
@@ -15,7 +15,7 @@ epic: fj-E03
 depends_on: [fj-010, fj-011]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -175,21 +175,44 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — deviation — Refresh check against fj-010 and fj-011: column names, the `core.js` contract and the files match. One mismatch: § Discovery notes says the fj-011 contract does not say what `Vivalar.table` shows with no rows, but fj-011 settled it and the code shows "Sem dados para este filtro." with no `<table>`. The tabs append nothing (§ Objective already makes that conditional). No change to criteria, scope or approach. → no promotion
+- 2026-12-28 — deviation — Beyond the plan, with no change to criteria: every block has a subtitle (PRD 5.1 asks for one line per block; the plan names it for only some); the logistics rows add two more orders than planned (a tie of states without delay and a state without any delivery). → no promotion
+- 2026-12-28 — environment — The page rounds with `Intl.NumberFormat`, halves away from zero; a Python f-string rounds halves to even. A synthetic slack of -0.25 days failed a text assertion (-0,3 on screen, -0,2 expected); the test now rounds half up. → no promotion
+- 2026-12-28 — out-of-scope — `tab_qualidade.js`: with one category left out the cutoff sentence reads "1 ficaram de fora." It follows the text of § Objective as written; a singular form would read better. → suggested task
+- 2026-12-28 — out-of-scope — `core.js` `chart.bars`: at 390 px Plotly draws no label on a near-zero bar ("Aprovado", 2 orders, in "Pedidos por status"); the value stays in the hover. Shared helper, not edited here. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest -rs`
+- `uv run ruff check .` and `uv run ruff format --check .`
+- `uv run python run.py`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- 197 passed, none skipped (27 in `tests/test_painel_logistica.py`, 22 in `tests/test_painel_qualidade.py`, all new). Ruff: all checks passed, 22 files formatted.
+- Test-first: each test file failed before its tab (26 of 27 and 21 of 22; the phone test passes on the fallback tab).
+- `run.py`: `step=painel bytes=7923742`, run after `pytest` so the versioned page comes from the real data.
 
 **Manual / external evidence:** (one entry per run; omit when none)
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-013-logistics-quality-tabs`, before the delivery commit
+  - Command: `painel_dom.dump` of `painel/index.html` at `#aba=logistica` and `#aba=qualidade`, plus both tabs with `uf=RR&de=2017-01&ate=2017-01`
+  - Summary: every expected figure of Task 3 Step 1 matched (96203 delivered, on time 89672, 12.5 / 24.3 days, delay 10.6, slack 11.8, AL 21.5% / MA 17.5% / SE 15.4% / SP 4.5%, peaks 2018-03, 2018-02, 2017-11, 99092 orders by status; 4.09, 98330, 14.6% of 14382, 57.8% of 56852, 15 categories left out, 10 + 10 categories, 20 terms). The empty filter shows 0 and no rate, without error.
+  - Raw output: terminal of the execution session, not kept
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: same
+  - Command: `google-chrome --headless=new --screenshot`, 1366×2200 and a 390 px iframe wrapper, light and dark, plus the bottom of the pages
+  - Summary: looked at by the agent. At 1366 px two chart blocks before scrolling, aligned grid, no clipped label, coral only on "Atrasado"; one column on the phone, where Plotly shrinks the labels inside the narrow score bars to a small size. The top of all eight shots was looked at, and the bottom of three combinations; mouse hover was not looked at, and no person has opened the page in a normal browser.
+  - Raw output: `/tmp/claude-1000/s/422951711902/scratchpad/fj013/` (temporary)
+
+## Delivery summary
+
+The panel has the Logística tab (four delivery cards, late rate by month, on time against late, delay by state, promised against real time, orders by status, cities and states served) and the Qualidade tab (four score cards, delay bands, distribution, monthly score, best and worst categories with the 50-review cutoff, frequent terms of scores 1 and 2). Each is one `tab_<name>.js`; no shared file changed. Delivery entry: `ledger/deliveries/2026-12-28-fj-013-logistics-quality-tabs.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 197 passed, none skipped (49 new); `ruff check` and `ruff format --check` clean; `run.py` wrote 7,923,742 bytes. Agent, 2026-12-28: every expected figure of Task 3 matched on the real page; screenshots at 1366 px and 390 px in both themes. No person has opened the page in a normal browser.
+- **Notes promoted:** the two `deviation` notes and the `environment` note stay in the task (no promotion); the two `out-of-scope` notes are suggested as tasks to the pilot, none created.
+- **Learnings and decisions:** none; no incident or rework, and the choices made were already decided in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
