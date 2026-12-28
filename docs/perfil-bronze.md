@@ -595,3 +595,173 @@ Effective grain: no unique candidate key (one row per source record).
 | AC | 1301 |
 | AP | 853 |
 | RR | 646 |
+
+## Reference items
+
+| ID | Measure | Rule | PRD | Computed | Match |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Item price, delivered orders (R$ millions) | Item price, status delivered | 13.22 | 13.22 | yes |
+| R2 | Item price, all orders (R$ millions) | Item price, every item | 13.59 | 13.59 | yes |
+| R3 | Item price plus freight (R$ millions) | Price plus freight, every item | 15.84 | 15.84 | yes |
+| R4 | Paid at the gateway (R$ millions) | Payment value, every payment | 16.01 | 16.01 | yes |
+| R5 | Items joined to payments (R$ millions) | Payment value after the direct join | 20.31 | 20.31 | yes |
+| G1 | Delivered by the promised date | Delivery date not after the estimated date, delivered orders with a date | 93.2% of 96,470 | 93.2% of 96,470 | yes |
+| G2 | Mean promised vs real days | Calendar days from purchase to estimated and to delivery date | 24.4 vs 12.5 days | 24.4 vs 12.5 days | yes |
+| G3 | Mean score | Latest score of every reviewed order | 4.09 | 4.09 | yes |
+| G4 | Mean score, on time vs late | Latest score, delivered orders | 4.29 vs 2.27 | 4.29 vs 2.27 | yes |
+| G5 | Score 1 or 2, on time vs late | Share of reviewed delivered orders | 9.3% vs 62.4% | 9.3% vs 62.4% | yes |
+| G6 | Score 1 or 2 coming from late orders | Late share of delivered orders scored 1 or 2 | 32.5% | 32.5% | yes |
+| G7 | States with the highest late share | Top 3 by customer state, then SP | AL 21.4, MA 17.4, SE 15.2; SP 4.5 | AL 21.4, MA 17.4, SE 15.2; SP 4.5 | yes |
+| G8 | Peak months of delay | 3 purchase months with the highest late share | 2017-11, 2018-02, 2018-03 | 2017-11, 2018-02, 2018-03 | yes |
+
+Rules chosen where the PRD leaves room. They are not business definitions:
+
+- Delivery and estimated dates are compared as calendar dates, not timestamps.
+- The delivery universe is status delivered with a delivery date.
+- The latest review of an order is the one with the greatest answer timestamp.
+- G3 and R2 to R5 count every order status.
+- G8 ranks purchase months by late share, among months with at least 100 delivered orders.
+- G7 uses the customer state, with no minimum volume.
+- Brazil is latitude -33.76 to 5.28 and longitude -73.99 to -28.84, an approximate box.
+- An item matches when it rounds to the precision the PRD prints.
+
+## Annex C hypotheses
+
+| ID | Table | Rule | PRD hypothesis | Computed | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| H1 | customers | Distinct ids and persons | 99,441 customer_id, 96,096 persons | 99,441 customer_id, 96,096 persons | confirmed |
+| H2 | items and payments | R4 and R5 | 16.01 becomes 20.31 | 16.01 becomes 20.31 | confirmed |
+| H3 | paid vs items | Per order difference, missing sides | 303 above one cent, 576 from one cent, 775 without item, 1 without payment | 303 above one cent, 576 from one cent, 775 without item, 1 without payment | confirmed |
+| H4 | orders delivery date | Null dates, and those of delivered orders | 2,965 null, 8 delivered | 2,965 null, 8 delivered | confirmed |
+| H5 | orders approval date | Null dates, to the nearest ten | about 160 | 160 | confirmed |
+| H6 | orders status | Orders per status | delivered 96,478, shipped 1,107, canceled 625, unavailable 609, invoiced 314, processing 301, created 5, approved 2 | delivered 96,478, shipped 1,107, canceled 625, unavailable 609, invoiced 314, processing 301, created 5, approved 2 | confirmed |
+| H7 | orders period | First and last month, 2016 under 1% | 2016-09 to 2018-10, 2016 almost empty | 2016-09 to 2018-10, 2016 holds 0.3% of orders | confirmed |
+| H8 | date fields | Date columns profiled as TIMESTAMP | 8 of 8 | 8 of 8 | confirmed |
+| H9 | promised vs real | Mean promised days above mean real days | promise possibly loose | slack 11.9 days | confirmed |
+| H10 | products category | Null category, to the nearest ten | about 610 | 610 | confirmed |
+| H11 | products column names | Misspelled columns present | 2 of 2 | 2 of 2 | confirmed |
+| H12 | products dimensions | All four of weight, length, height, width null | 2 products | 2 with none, 2 missing any | confirmed |
+| H13 | category translation | Categories without translation and their products | pc_gamer, portateis_cozinha_e_preparadores_de_alimentos (13 products) | pc_gamer, portateis_cozinha_e_preparadores_de_alimentos (13 products) | confirmed |
+| H14 | items freight | Items with freight zero | 383 | 383 | confirmed |
+| H15 | review comments | Null share, whole percent | title 88%, message 59% | title 88%, message 59% | confirmed |
+| H16 | geolocation | Several points per prefix and points outside Brazil | both exist | 17,781 of 19,015 prefixes with several points, 31 rows outside Brazil | confirmed |
+| H17 | review file | Reviews with a line break inside the text | more lines than records | 3,852 reviews with line breaks | confirmed |
+| H18 | review grain | Rows, distinct review_id, orders with several | 99,224 rows, 98,410 review_id, 547 orders with several reviews | 99,224 rows, 98,410 review_id, 547 orders with several reviews | confirmed |
+
+## Evidence for the open definitions
+
+### Official revenue
+
+Amounts in R$ millions. Revenue by status is under Order statuses.
+
+| Measure | Value |
+| --- | --- |
+| Items plus freight | 15.84 |
+| Paid | 16.01 |
+| Paid on orders without items | 0.16 |
+| Items plus freight on orders without payment | 0.00 |
+| Paid minus items plus freight, orders with both | 0.00 |
+| Orders paid above items plus freight by over one cent | 264 |
+| Orders paid below items plus freight by over one cent | 39 |
+
+| Payment type | Transactions | Paid |
+| --- | --- | --- |
+| credit_card | 76795 | 12.54 |
+| boleto | 19784 | 2.87 |
+| voucher | 5775 | 0.38 |
+| debit_card | 1529 | 0.22 |
+| not_defined | 3 | 0.00 |
+
+### Delay basis
+
+The shipping limit of an order is the latest limit among its items.
+
+| Measure | Orders |
+| --- | --- |
+| Delivered orders with a delivery date | 96470 |
+| Late against the promised date | 6534 |
+| Late against the promised timestamp | 7826 |
+| With carrier date and shipping limit | 96469 |
+| Handed to the carrier after the shipping limit | 8711 |
+| Late on both bases | 1814 |
+| Late on the promise only | 4719 |
+| Late on the shipping limit only | 6897 |
+| With more than one shipping limit | 334 |
+
+### Order statuses
+
+Amounts in R$ millions.
+
+| Status | Orders | With delivery date | With review | Without items | Without payment | Price | Freight | Paid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| delivered | 96478 | 96470 | 95832 | 0 | 1 | 13.22 | 2.20 | 15.42 |
+| shipped | 1107 | 0 | 1032 | 1 | 0 | 0.15 | 0.03 | 0.18 |
+| canceled | 625 | 6 | 605 | 164 | 0 | 0.10 | 0.01 | 0.14 |
+| unavailable | 609 | 0 | 595 | 603 | 0 | 0.00 | 0.00 | 0.13 |
+| invoiced | 314 | 0 | 309 | 2 | 0 | 0.06 | 0.01 | 0.07 |
+| processing | 301 | 0 | 295 | 0 | 0 | 0.06 | 0.01 | 0.07 |
+| created | 5 | 0 | 3 | 5 | 0 | n/a | n/a | 0.00 |
+| approved | 2 | 0 | 2 | 0 | 0 | 0.00 | 0.00 | 0.00 |
+
+### Analysis window
+
+| Window | Orders | Delivered | Late | Price (R$ millions) |
+| --- | --- | --- | --- | --- |
+| Inside 2017-01 to 2018-08 | 99092 | 96211 | 6531 | 13.54 |
+| Outside the window | 349 | 267 | 3 | 0.05 |
+
+| Month | Orders | Delivered | Late | Price (R$ millions) |
+| --- | --- | --- | --- | --- |
+| 2016-09 | 4 | 1 | 1 | 0.00 |
+| 2016-10 | 324 | 265 | 2 | 0.05 |
+| 2016-12 | 1 | 1 | 0 | 0.00 |
+| 2017-01 | 800 | 750 | 22 | 0.12 |
+| 2017-02 | 1780 | 1653 | 49 | 0.25 |
+| 2017-03 | 2682 | 2546 | 116 | 0.37 |
+| 2017-04 | 2404 | 2303 | 151 | 0.36 |
+| 2017-05 | 3700 | 3546 | 106 | 0.51 |
+| 2017-06 | 3245 | 3135 | 95 | 0.43 |
+| 2017-07 | 4026 | 3872 | 108 | 0.50 |
+| 2017-08 | 4331 | 4193 | 122 | 0.57 |
+| 2017-09 | 4285 | 4150 | 182 | 0.62 |
+| 2017-10 | 4631 | 4478 | 187 | 0.66 |
+| 2017-11 | 7544 | 7289 | 904 | 1.01 |
+| 2017-12 | 5673 | 5513 | 411 | 0.74 |
+| 2018-01 | 7269 | 7069 | 403 | 0.95 |
+| 2018-02 | 6728 | 6555 | 926 | 0.84 |
+| 2018-03 | 7211 | 7003 | 1328 | 0.98 |
+| 2018-04 | 6939 | 6798 | 306 | 1.00 |
+| 2018-05 | 6873 | 6749 | 443 | 1.00 |
+| 2018-06 | 6167 | 6099 | 71 | 0.87 |
+| 2018-07 | 6292 | 6159 | 208 | 0.90 |
+| 2018-08 | 6512 | 6351 | 393 | 0.85 |
+| 2018-09 | 16 | 0 | 0 | 0.00 |
+| 2018-10 | 4 | 0 | 0 | n/a |
+
+### Review grain
+
+| Measure | Count |
+| --- | --- |
+| Review ids used on more than one order | 789 |
+| Orders with several reviews | 547 |
+| Orders whose reviews disagree on the score | 202 |
+| Orders with a tie on the latest creation date | 156 |
+| Orders without review | 768 |
+
+| Rule | Scores | Mean | 1 or 2 among late | 1 or 2 coming from late |
+| --- | --- | --- | --- | --- |
+| Latest answer (used above) | 98673 | 4.09 | 62.4% | 32.5% |
+| Latest creation date | 98673 | 4.09 | 62.4% | 32.4% |
+| Earliest answer | 98673 | 4.09 | 62.4% | 32.4% |
+| Every review row | 99224 | 4.09 | 62.4% | 32.4% |
+
+### Customer address
+
+| Measure | Count |
+| --- | --- |
+| Persons | 96096 |
+| Persons with more than one customer record | 2997 |
+| Persons with more than one CEP prefix | 250 |
+| Persons with more than one city | 122 |
+| Persons with more than one state | 39 |
+| Customer records with no coordinate for the prefix | 278 |

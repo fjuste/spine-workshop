@@ -7,7 +7,9 @@ from pathlib import Path
 
 import duckdb
 
+from pipeline import reference
 from pipeline.ingest import BRONZE_DIR, ROOT, SOURCES, sql_text
+from pipeline.markdown import markdown_table
 
 PROFILE_DIR = ROOT / "data" / "profile"
 REPORT_PATH = ROOT / "docs" / "perfil-bronze.md"
@@ -166,13 +168,6 @@ def _profile_table(con: duckdb.DuckDBPyConnection, table: str, stamp: str) -> in
     return len(columns)
 
 
-def _markdown_table(headers: list[str], rows: list[tuple[str | int, ...]]) -> list[str]:
-    """Return the lines of a Markdown table, followed by a blank line."""
-    lines = ["| " + " | ".join(headers) + " |", "|" + " --- |" * len(headers)]
-    lines += ["| " + " | ".join(map(str, row)) + " |" for row in rows]
-    return [*lines, ""]
-
-
 def _grain(con: duckdb.DuckDBPyConnection, table: str) -> str:
     """Describe the effective grain of a table."""
     query = "SELECT chave FROM key_profile WHERE tabela = ? AND grao"
@@ -196,7 +191,7 @@ def _summary_section(con: duckdb.DuckDBPyConnection) -> list[str]:
         ).fetchone()[0]
         rows.append((table, total, columns, _grain(con, table), f"`{key}`", excess))
     headers = ["Table", "Rows", "Columns", "Effective grain", "Declared key", "Excess rows"]
-    return ["## Summary", "", *_markdown_table(headers, rows)]
+    return ["## Summary", "", *markdown_table(headers, rows)]
 
 
 def _table_section(con: duckdb.DuckDBPyConnection, table: str) -> list[str]:
@@ -213,12 +208,12 @@ def _table_section(con: duckdb.DuckDBPyConnection, table: str) -> list[str]:
     ).fetchall()
 
     lines = [f"## {table}", "", f"Effective grain: {_grain(con, table)}.", "", "### Columns", ""]
-    lines += _markdown_table(
+    lines += markdown_table(
         ["Column", "Type", "Nulls", "Null %", "Distinct"],
         [(name, kind, nulls, f"{pct:.2f}", uniques) for name, kind, nulls, pct, uniques in columns],
     )
     lines += ["### Candidate keys", ""]
-    lines += _markdown_table(
+    lines += markdown_table(
         ["Key", "Distinct", "Duplicated keys", "Excess rows", "Rows with null", "Unique"],
         [(f"`{key}`", *counts, "yes" if unique else "no") for key, *counts, unique in keys],
     )
@@ -235,15 +230,15 @@ def _table_section(con: duckdb.DuckDBPyConnection, table: str) -> list[str]:
             "WHERE tabela = ? AND coluna = ? ORDER BY linhas DESC, valor",
             [table, column],
         ).fetchall()
-        lines += _markdown_table(["Value", "Rows"], values)
+        lines += markdown_table(["Value", "Rows"], values)
     return lines
 
 
 def render_report(con: duckdb.DuckDBPyConnection) -> str:
-    """Render the profile report from the tables built by run().
+    """Render the profile report and the PRD reference checks.
 
     Args:
-        con: Connection holding the profile tables.
+        con: Connection holding the bronze views and the profile tables built by run().
 
     Returns:
         The report as Markdown, without timestamps.
@@ -258,6 +253,7 @@ def render_report(con: duckdb.DuckDBPyConnection) -> str:
     ]
     for table in SOURCES:
         lines += _table_section(con, table)
+    lines += reference.report_lines(con)
     return "\n".join(lines)
 
 

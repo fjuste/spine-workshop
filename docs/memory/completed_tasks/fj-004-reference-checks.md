@@ -2,7 +2,7 @@
 task_id: fj-004
 title: PRD reference checks in the profile report
 goal: The profile report compares the 13 PRD reference items and the annex C hypotheses with bronze values and shows the counts behind the 6 open definitions.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E01
 depends_on: [fj-003]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -1405,21 +1405,43 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — deviation — `ruff format` rejoined three wrapped expressions in the planned `pipeline/reference.py` listing (no behaviour change), and `test_reference_report_is_identical_on_rerun` already passed before the implementation, so the red step was 11 of 12 new tests, not all. Rules, tolerances, sections and row labels are as planned. → no promotion
+- 2026-12-28 — environment — Two tests of `tests/test_scaffold.py` use Git ignore rules, so a copy of the project without a repository fails them; after `git init` the clean copy passed all 39. → no promotion
+- 2026-12-28 — decision — The reference rules live in `pipeline/reference.py`, apart from the structural profile and from silver: they only reproduce published numbers. `reference.py` and `markdown.py` are not in the PRD 7.3 layout. The eight rules chosen where the PRD is ambiguous are those of § Objective and are printed in the report. → no promotion
+- 2026-12-28 — out-of-scope — `docs/memory/global/system-patterns.md` does not list `pipeline/reference.py` and `pipeline/markdown.py`; updating `global/` needs the pilot's approval. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_reference.py` (red) and `uv run pytest`
+- `uv run ruff format .`, `uv run ruff check .`, `uv run ruff format --check .`
+- `uv run python run.py` twice on the real data, with the row counts of Task 3 Step 1
+- `grep -nE '[0-9a-f]{32}|@|[0-9]{4}-[0-9]{2}-[0-9]{2}' docs/perfil-bronze.md` and `git status --porcelain --untracked-files=all`
+- Epic check on a clean copy of the project: `uv sync`, `uv run python run.py`, an independent record count with the standard `csv` module, `uv run pytest`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- pytest: 39 passed, 0 failed (9 bronze, 9 profile, 12 reference, 9 scaffold). Red first: 11 new tests failed because the report had no reference section.
+- Ruff check and format check: clean.
+- The planned code ran on DuckDB 2.0.1 without changes to any statement.
+- Real data: same report bytes on the second run; 13 reference rows and 18 hypothesis rows; step=reference items=13 matches=13 hypotheses=18 confirmed=18 duration=3.30s. Planning check reproduced: 13 of 13 match, 18 of 18 confirmed, and in the evidence 8,711 of 96,469 orders handed to the carrier late, 768 orders without review, 202 with disagreeing reviews, 156 creation date ties, 2,997 persons with several records, 250 with several CEP prefixes, 39 with several states, 278 customer records without coordinate.
+- Leak checks: pattern grep found nothing (exit 1); the new sections were read once and hold counts, totals, months and category values only. Git sees no `.parquet` or `.csv` file.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-004-reference-checks (uncommitted)
+  - Command: `uv run python run.py` (DuckDB 2.0.1), clean copy check, `sha256sum -c` on `data/raw`
+  - Summary: the clean copy wrote 9 bronze Parquet files, all source columns text plus `_ingested_at` and `_source_file`, 1,550,922 records equal to the `csv` module count per file; 52 columns, 17 keys and 334 category values profiled; its report is byte identical to the versioned one. Raw files unchanged (9 checksums OK).
+  - Raw output: session scratchpad only (temporary); the versioned result is `docs/perfil-bronze.md`.
+
+## Delivery summary
+
+Phase 1 is closed. `pipeline/reference.py` (`report_lines(con)`) appends to `docs/perfil-bronze.md` the 13 reference items, the 18 annex C hypotheses with a verdict and six subsections of counts for the open definitions, without recommending or deciding any. All 13 items match the PRD and all 18 hypotheses are confirmed. H9 is confirmed only as slack (promised minus real days); that the slack hides operational delay is not testable from this check. The six acceptance criteria of epic fj-E01 are met on the real data. Delivery entry: `ledger/deliveries/2026-12-28-fj-004-reference-checks.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 39 passed; `uv run ruff check .` and `uv run ruff format --check .` clean. Real-data run by the agent on 2026-12-28: 13 of 13 match, 18 of 18 confirmed, same report bytes on rerun, leak grep empty; clean copy run gave 9 bronze files, 1,550,922 records and the same report; raw checksums unchanged.
+- **Notes promoted:** deviation (format-only change, one test not red) → no promotion; environment (scaffold tests need a repository) → no promotion; decision (reference rules apart from the profile) → no promotion (easy to reverse); out-of-scope (`system-patterns.md` does not list the two modules) → suggested task, needs pilot approval.
+- **Learnings and decisions:** none.
+- **Idea Bank:** I1 → Done
