@@ -57,7 +57,7 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 
 | ID  | Idea | Goal | ICE | Confidence | Status    | Completed on |
 |-----|------|------|-----|------------|-----------|--------------|
-| I1  | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 480 (10×8×6) | 8 | Candidate |  |
+| I1  | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 480 (10×8×6) | 8 | In Progress |  |
 | I2  | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 350 (10×7×5) | 7 | Candidate |  |
 | I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Candidate |  |
 
@@ -74,3 +74,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | — | Template created |
 | 2026-12-28 | G1–G3, I1–I9 | Initial fill by `/spine-roadmap`: 3 goals due the same day, 9 ideas scored |
 | 2026-12-28 | I1–I3 | Idea Bank consolidated from 9 ideas to one per goal, so each goal runs as one epic; ICE re-scored |
+| 2026-12-28 | I1 | Epic fj-E01 planned with 4 tasks (In Progress) |
