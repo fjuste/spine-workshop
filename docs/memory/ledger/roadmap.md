@@ -2,7 +2,7 @@
 last_updated: 2026-12-28
 last_reviewed: 2026-12-28
 review_cadence: monthly
-goals_active: 3
+goals_active: 1
 ideas_total: 3
 ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice-scoring-guide.md."
 ---
@@ -17,6 +17,8 @@ ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice
 
 | Completed on | Type | ID | Title | Tasks |
 |---|---|---|---|---|
+| 2026-12-28 | Goal | G1 | Raw data is trusted and measured | — |
+| 2026-12-28 | Goal | G2 | One definition per number | — |
 | 2026-12-28 | Idea | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | fj-001, fj-002, fj-003, fj-004 |
 | 2026-12-28 | Idea | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | fj-005, fj-006, fj-007, fj-008 |
 
@@ -28,19 +30,19 @@ Goal definitions are outcome-based, measured, and time-bound. Goals depend on ea
 
 - **Outcome:** The bronze profile reproduces the reference figures of the PRD, or records why a figure differs.
 - **Impact metric:** Reference items checked: 5 revenue totals (PRD 2.2) and 8 measures (PRD annex G). Baseline: 0 of 13.
-- **Outcome metric:** 13 of 13 (current: 0).
+- **Outcome metric:** 13 of 13 (current: 13).
 - **Horizon:** Short, due 2026-12-28
-- **Status:** Active
-- **Completed on:**
+- **Status:** Achieved
+- **Completed on:** 2026-12-28
 
 ### G2: One definition per number
 
 - **Outcome:** Every open business definition is decided from profile evidence and applied only in silver.
 - **Impact metric:** Open definitions closed with a record: official revenue, delay basis, order statuses, analysis window, review grain, customer address. Baseline: 0 of 6. The pilot decides on behalf of the client, from the profile evidence and a recommendation.
-- **Outcome metric:** 6 of 6 recorded and covered by silver tests, including "no monetary value is duplicated by a join" (current: 0).
+- **Outcome metric:** 6 of 6 recorded and covered by silver tests, including "no monetary value is duplicated by a join" (current: 6).
 - **Horizon:** Short, due 2026-12-28
-- **Status:** Active
-- **Completed on:**
+- **Status:** Achieved
+- **Completed on:** 2026-12-28
 
 ### G3: Teams get their answers from one place
 
@@ -59,13 +61,13 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 
 | ID  | Idea | Goal | ICE | Confidence | Status    | Completed on |
 |-----|------|------|-----|------------|-----------|--------------|
-| I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 480 (10×8×6) | 8 | Done | 2026-12-28 |
-| I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 350 (10×7×5) | 7 | Done | 2026-12-28 |
+| I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 600 (10×10×6) | 10 | Done | 2026-12-28 |
+| I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 450 (10×9×5) | 9 | Done | 2026-12-28 |
 | I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Candidate |  |
 
 **Scoring basis**
 - Impact: 10 on all three, since each idea is the whole path to its goal's outcome metric.
-- Confidence: 8 for I1, where the PRD gives figures and grains to test against; 7 for I2 (depends on decisions) and I3 (includes visual acceptance).
+- Confidence: 10 for I1, proven by delivery (13 of 13 items match, 18 of 18 annex C hypotheses confirmed); 9 for I2, proven on real data but with the definitions not yet confirmed by sales and operations; 7 for I3 (includes visual acceptance, no delivery evidence yet).
 - Ease: I3 is the widest delivery (gold plus panel).
 - Panel cut order if time runs out: cards and sales, reliability, logistics, quality, maps last (PRD 10).
 
@@ -86,3 +88,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I2 | Harvested task fj-006-silver-dimensions — still In Progress (open tasks remain) |
 | 2026-12-28 | I2 | Harvested task fj-007-silver-facts — still In Progress (open tasks remain) |
 | 2026-12-28 | I2 | Harvested task fj-008-silver-quality-checks → Done |
+| 2026-12-28 | G1, G2, I1, I2 | Review: G1 Achieved (13 of 13 items match) and G2 Achieved (6 of 6 definitions recorded and tested in silver). I1 confidence 8 → 10 (ICE 480 → 600), I2 confidence 7 → 9 (ICE 350 → 450); impact confirmed. G3 and I3 unchanged |

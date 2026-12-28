@@ -1,9 +1,8 @@
 ---
 # Recommended next step, written by /spine-harvest and /spine-plan; shown by spine.py brief and the digest.
-next_step: Plan the last epic (G3, gold tables and panel); G1 to G3 are due 2026-12-28
+next_step: Plan the last epic (G3, gold tables and panel), due 2026-12-28
 next_command: /spine-epic G3
-next_alternatives:
-  - /spine-roadmap --review
+next_alternatives: []
 ---
 # Progress
 
@@ -12,5 +11,4 @@ next_alternatives:
 ## Current state
 - In flight: nothing. Epics fj-E01 (I1) and fj-E02 (I2) done: bronze, profile, 6 definitions, 9 silver tables and 35 quality checks (29 ok, 6 alerta) on every `run.py`.
 - Blocked: nothing. Sales and operations have not confirmed the definitions.
-- Pending approval: `system-patterns.md` and `tech-context.md` do not describe silver or the quality checks.
-- Next: I3 (gold and panel). G1 and G2 await `/spine-roadmap --review`. Goals due 2026-12-28.
+- Next: I3 (gold and panel) for G3, due 2026-12-28. G1 and G2 are Achieved.
