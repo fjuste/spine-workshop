@@ -1,9 +1,10 @@
 ---
 # Recommended next step, written by /spine-harvest and /spine-plan; shown by spine.py brief and the digest.
-next_step: Plan epic I2 to decide the 6 open definitions from the profile counts and build silver
-next_command: /spine-epic I2
+next_step: Execute epic fj-E02 — One definition per number
+next_command: /spine-execute @docs/memory/epics/fj-E02-one-definition-per-number.md
 next_alternatives:
-  - /spine-roadmap --review
+  - /spine-execute @docs/memory/active_tasks/fj-005-definition-records.md
+  - /spine-execute @docs/memory/active_tasks/fj-006-silver-dimensions.md
 ---
 # Progress
 
