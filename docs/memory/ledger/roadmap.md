@@ -63,7 +63,7 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 |-----|------|------|-----|------------|-----------|--------------|
 | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 600 (10×10×6) | 10 | Done | 2026-12-28 |
 | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 450 (10×9×5) | 9 | Done | 2026-12-28 |
-| I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Candidate |  |
+| I3  | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | In Progress |  |
 
 **Scoring basis**
 - Impact: 10 on all three, since each idea is the whole path to its goal's outcome metric.
@@ -89,3 +89,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I2 | Harvested task fj-007-silver-facts — still In Progress (open tasks remain) |
 | 2026-12-28 | I2 | Harvested task fj-008-silver-quality-checks → Done |
 | 2026-12-28 | G1, G2, I1, I2 | Review: G1 Achieved (13 of 13 items match) and G2 Achieved (6 of 6 definitions recorded and tested in silver). I1 confidence 8 → 10 (ICE 480 → 600), I2 confidence 7 → 9 (ICE 350 → 450); impact confirmed. G3 and I3 unchanged |
+| 2026-12-28 | I3 | Epic fj-E03 planned, 7 tasks for this idea (In Progress) |

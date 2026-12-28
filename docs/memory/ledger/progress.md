@@ -1,8 +1,9 @@
 ---
 # Recommended next step, written by /spine-harvest and /spine-plan; shown by spine.py brief and the digest.
-next_step: Plan the last epic (G3, gold tables and panel), due 2026-12-28
-next_command: /spine-epic G3
-next_alternatives: []
+next_step: Execute epic fj-E03 — Answers in one place
+next_command: /spine-execute @docs/memory/epics/fj-E03-answers-in-one-place.md
+next_alternatives:
+  - /spine-execute @docs/memory/active_tasks/fj-009-gold-sales-tables.md
 ---
 # Progress
 
