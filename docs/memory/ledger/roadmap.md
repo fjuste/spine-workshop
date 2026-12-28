@@ -95,3 +95,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I3 | Harvested task fj-011-panel-shell-sales-tab — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-012-reliability-tab — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-013-logistics-quality-tabs — still In Progress (open tasks remain) |
+| 2026-12-28 | I3 | Harvested task fj-014-customers-sellers-maps-tab — still In Progress (open tasks remain) |

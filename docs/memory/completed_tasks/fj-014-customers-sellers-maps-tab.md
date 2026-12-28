@@ -2,7 +2,7 @@
 task_id: fj-014
 title: Customers and sellers tab with maps
 goal: The board reads who buys, from where and where the sellers are, with maps and state rankings that match a direct gold query.
-status: PLANNING
+status: DONE
 tags:
   - area/ui
   - area/data
@@ -15,7 +15,7 @@ epic: fj-E03
 depends_on: [fj-011]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -165,21 +165,39 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
-## Execution evidence
+- 2026-12-28 — deviation — Task 2 Step 3 (the pilot looks at the maps in a normal browser) was not done: the run is unattended. The agent drew them with headless Chrome and software WebGL in real time instead (see evidence); the person's check and a real mouse hover are pending. → no promotion
+- 2026-12-28 — out-of-scope — The shared `Vivalar.chart.map` of `core.js` opens at a fixed center and zoom: at 1366 px the far south of Brazil is below the frame, and at 390 px the east, west and south are cut. Every point is reachable by dragging and zooming. A view fitted to the points (or to Brazil) would fix both maps; not changed here, the tab tasks do not edit shared files. → suggested task
 
-(Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
+## Execution evidence
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_painel_clientes.py` (first without the tab, then with it)
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
+- `uv run python run.py`, then `painel_dom.dump` and `painel_dom.dump_phone` on `painel/index.html` at `#aba=clientes`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Without the tab: 33 failed, 1 passed. With it: 6 failures from the test's own query (`uf_vendedor` is the column `uf` in `gold_mapa`), fixed in the test.
+- Final suite: 231 passed, none skipped (34 new); `ruff check` and `ruff format --check` clean.
+- `run.py`: 35 quality checks (29 ok, 6 alerta), page of 7,927,568 bytes.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-014-customers-sellers-maps-tab`
+  - Command: dump of the real page compared with DuckDB on `data/gold`
+  - Summary: clientes 94707, vendedores 3029, cidades 4296, estados 27; customer map 14792 points, 94442 on the map and 265 left out; seller map 2224 points, 3022 on the map and 7 left out; both state rankings (27 and 22 rows) equal the query. At 390 px: scroll width 375, client width 375, one column.
+  - Raw output: `check.py` in the session scratch folder, not kept
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-014-customers-sellers-maps-tab`
+  - Command: screenshots with headless Chrome at 1366×1800 and in a 390 px iframe, light and dark; maps drawn with `--use-angle=swiftshader` over the DevTools pipe
+  - Summary: cards and blocks aligned, no clipped label, one column on the phone; `carto-positron` and `carto-darkmatter` loaded with the points over Brazil, no page error; the hover text of a point reads "CEP 01003 · SP" and "1".
+  - Raw output: PNG files in the session scratch folder, not kept
+
+## Delivery summary
+
+The panel has the Clientes e vendedores tab: customers, sellers, cities served and states served, the customer and seller point maps with the number left out for lack of coordinates, and the two state rankings. It is one new file, `pipeline/painel_assets/tab_clientes.js`, with its tests; no shared file changed. `painel/index.html` was regenerated from the real data. Delivery entry: `ledger/deliveries/2026-12-28-fj-014-customers-sellers-maps-tab.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 231 passed, none skipped (34 new); `ruff check` and `ruff format --check` clean; `run.py` with 35 checks (29 ok, 6 alerta). Agent, 2026-12-28: 94,707 customers, 3,029 sellers, 4,296 cities and 27 states on the real page; screenshots at 1366 px and 390 px in both themes; both base maps drawn with software WebGL. No person has looked at the maps in a normal browser, and hover was not tried with a mouse.
+- **Notes promoted:** the `deviation` note (pilot map check pending) stays in the task; the `out-of-scope` note (map framing of `core.js`) is a suggested task.
+- **Learnings and decisions:** none; no incident or rework, and the choices made were already decided in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
