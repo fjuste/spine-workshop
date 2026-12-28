@@ -2,7 +2,7 @@
 
 import logging
 
-from pipeline import ingest, profile
+from pipeline import ingest, profile, silver
 
 
 def main() -> None:
@@ -10,6 +10,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ingest.run()
     profile.run()
+    silver.run()
 
 
 if __name__ == "__main__":

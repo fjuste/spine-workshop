@@ -2,7 +2,7 @@
 task_id: fj-006
 title: Silver dimensions
 goal: run.py builds the five silver dimensions from bronze, typed, at the declared grain, with the customer address and category rules applied.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E02
 depends_on: []
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -707,21 +707,35 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — out-of-scope — `docs/memory/global/system-patterns.md` ("Built: bronze, profile", the `run.py` steps and test list) and `docs/memory/global/tech-context.md` (the Run command) still describe the pipeline without silver. Editing `global/` needs the pilot's approval. → suggested task
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest tests/test_silver.py tests/test_bronze.py` (red step, before `pipeline/silver.py`)
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- Red step: both files failed at collection with `cannot import name 'silver' from 'pipeline'`.
+- Green: 50 passed; Ruff check `All checks passed!`; format check `12 files already formatted`.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-006-silver-dimensions` (before commit)
+  - Command: `uv run python run.py`, then the check script of § Implementation Plan, Task 3, and `git status --porcelain --untracked-files=all`
+  - Summary: the output matches the expected values of Task 3 in every line. Rows (= distinct keys): `dim_cliente` 96,096, `dim_localizacao` 19,177, `dim_vendedor` 3,095, `dim_produto` 32,951, `dim_data` 800. 166 prefixes without coordinates; no customer or seller without location; 610 products without category, 13 untranslated; period 2016-09-04 to 2018-11-12. No `.parquet` or `.csv` file listed by Git; `docs/perfil-bronze.md` unchanged.
+  - Log lines: `step=silver table=dim_cliente rows=96096 duration=0.35s`; `table=dim_localizacao rows=19177 duration=0.19s`; `table=dim_vendedor rows=3095 duration=0.01s`; `table=dim_produto rows=32951 duration=0.08s`; `table=dim_data rows=800 duration=0.04s`; `step=silver tables=5 rows=152119 duration=0.75s`
+  - Raw output: terminal of the session, not stored
+
+## Delivery summary
+
+The silver layer exists with its five dimensions, typed and at the declared grain, built by `pipeline/silver.py` from bronze only and run by `run.py`. Facts (fj-007) and quality checks (fj-008) remain. Delivery entry: `ledger/deliveries/2026-12-28-fj-006-silver-dimensions.md`.
+
+- **Evidence (from `## Execution evidence`):** red step failed on the missing module; then `uv run pytest` 50 passed, Ruff check and format check clean. Real data run by the agent: the five row counts and the side checks match the plan; no data file listed by Git.
+- **Notes promoted:** the `out-of-scope` note (global docs without silver) → suggested task, pending the pilot's approval.
+- **Learnings and decisions:** none.
+- **Idea Bank:** I2 stays In Progress (open tasks remain)
