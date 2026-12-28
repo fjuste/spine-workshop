@@ -1,13 +1,13 @@
 ---
 summary: >-
-  Medallion layer contracts, silver model, planned file layout, join and
+  Medallion layer contracts, silver model, file layout (built and planned), join and
   additivity rules, and deviations agents must not revert. Open before
   changing any layer, table grain or the panel's data contract.
 ---
 
 # System Patterns
 
-Greenfield on 2026-12-28: paths are planned (PRD 7.3), none exists yet.
+Built: bronze, profile. Silver, gold, panel are planned (PRD 7.3).
 
 ## Optional Complementary Tooling
 
@@ -20,12 +20,13 @@ MkDocs is not active. To enable it later, see the Spine README; `docs/memory/` s
 | Layer | Module | Does | Forbidden |
 |---|---|---|---|
 | bronze | `pipeline/ingest.py` | One Parquet per file, all columns as text, plus `_ingested_at`, `_source_file` | Cleaning, casting, filtering |
-| profile | `pipeline/profile.py` | Counts per table and column; feeds `gold_perfil` | Row values in the output |
+| profile | `pipeline/profile.py` | Counts to `data/profile/` and `docs/perfil-bronze.md`; feeds `gold_perfil` | Row values in the output |
 | silver | `pipeline/silver.py` | Typing, nulls, grain, dimensions, facts, every business definition | Reading its own layer |
 | gold | `pipeline/gold.py` | Sums and counts of PRD annex D | New definitions |
 | panel | `pipeline/painel.py` | Filter, sum, divide by annex D formulas | New indicators or rules |
 
-- `run.py` is the single entry point. Tests: `tests/test_{bronze,silver,gold}.py`.
+- `run.py` is the single entry point (today: ingest, profile). Tests: `tests/test_{scaffold,bronze,profile,reference}.py`.
+- `pipeline/reference.py` (called by profile) only reproduces PRD numbers, no business definitions; `pipeline/markdown.py` renders report tables.
 - Silver: `dim_cliente` (person), `dim_localizacao` (CEP prefix, median coordinates), `dim_vendedor`, `dim_produto`, `dim_data`, `fato_pedido`, `fato_item_pedido`, `fato_pagamento`, `fato_avaliacao`. Grains: PRD 7.2; keys: annex B; gold grains: annex D.
 
 ## Design Patterns
