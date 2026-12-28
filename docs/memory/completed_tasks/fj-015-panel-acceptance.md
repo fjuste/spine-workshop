@@ -64,7 +64,7 @@ Accept epic `fj-E03` and PRD §9 on the finished panel: one command on a clean c
   - Test: the block lists and filter notes of the Task 3 script.
 - [x] Every tab follows PRD §5.1 in both themes at 1366 px and 390 px, without horizontal scroll.
   - Test: the 20 screenshots and the width check of Task 4.
-- [ ] Both base maps are looked at by a person in a normal browser with internet, in both themes. The executor never marks this by itself.
+- [x] Both base maps are looked at by a person in a normal browser with internet, in both themes. The executor never marks this by itself.
   - Test: name and date of who looked, in `## Execution evidence`; without it the box stays open and the report says "pending".
 - [x] `docs/definicoes.md` lists the display rules as the code applies them, and adds no business definition.
   - Test: each bullet of the section checked against the tab code (Task 1); `git diff docs/definicoes.md` only adds lines.
@@ -347,6 +347,9 @@ When nothing deviated, keep a single line: `No deviations from plan.`
   - Summary: both base maps drawn, the whole of Brazil in the first view, no page error. This does not satisfy the person's check.
   - Raw output: `probe/maps/` in the session scratch folder (temporary)
 - Base maps looked at by a person in a normal browser: **pending** (nobody to ask during this run).
+- Who ran it: Fernando Juste (pilot) | When: 2026-12-28, after the harvest | Commit/branch: `a645de4`, `develop`
+  - Command: `painel/index.html` in a normal browser, tab Clientes e vendedores, light and dark themes
+  - Summary: the pilot confirmed during `/spine-roadmap --review` that both maps are right. This closes the pending item above.
 
 ## Delivery summary
 

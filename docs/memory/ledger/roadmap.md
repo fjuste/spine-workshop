@@ -2,7 +2,7 @@
 last_updated: 2026-12-28
 last_reviewed: 2026-12-28
 review_cadence: monthly
-goals_active: 1
+goals_active: 0
 ideas_total: 3
 ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice-scoring-guide.md."
 ---
@@ -19,6 +19,7 @@ ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice
 |---|---|---|---|---|
 | 2026-12-28 | Goal | G1 | Raw data is trusted and measured | — |
 | 2026-12-28 | Goal | G2 | One definition per number | — |
+| 2026-12-28 | Goal | G3 | Teams get their answers from one place | — |
 | 2026-12-28 | Idea | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | fj-001, fj-002, fj-003, fj-004 |
 | 2026-12-28 | Idea | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | fj-005, fj-006, fj-007, fj-008 |
 | 2026-12-28 | Idea | I3 | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | fj-009, fj-010, fj-011, fj-012, fj-013, fj-014, fj-015 |
@@ -49,10 +50,10 @@ Goal definitions are outcome-based, measured, and time-bound. Goals depend on ea
 
 - **Outcome:** Sales, operations, customer service and the board read their answer in the panel, and a direct gold query returns the same number.
 - **Impact metric:** Team questions of PRD 2.3 answered with matching numbers. Baseline: 0 of 4.
-- **Outcome metric:** 4 of 4, with the acceptance criteria of PRD 9 met on a clean run (current: 0).
+- **Outcome metric:** 4 of 4, with the acceptance criteria of PRD 9 met on a clean run (current: 4).
 - **Horizon:** Short, due 2026-12-28. If the day gets tight, cut in PRD 10 order: maps go first.
-- **Status:** Active
-- **Completed on:**
+- **Status:** Achieved
+- **Completed on:** 2026-12-28
 
 ## Idea Bank
 
@@ -64,11 +65,11 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 |-----|------|------|-----|------------|-----------|--------------|
 | I1 | Trusted raw data: project scaffolding, bronze ingestion of the 9 files and bronze profile with the 13 reference items | G1 | 600 (10×10×6) | 10 | Done | 2026-12-28 |
 | I2 | One definition per number: the 6 open definitions recorded from profile evidence and applied in a tested silver layer | G2 | 450 (10×9×5) | 9 | Done | 2026-12-28 |
-| I3 | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 280 (10×7×4) | 7 | Done | 2026-12-28 |
+| I3 | Answers in one place: the 12 gold tables, the 5-tab panel and the PRD 9 acceptance on a clean run | G3 | 360 (10×9×4) | 9 | Done | 2026-12-28 |
 
 **Scoring basis**
 - Impact: 10 on all three, since each idea is the whole path to its goal's outcome metric.
-- Confidence: 10 for I1, proven by delivery (13 of 13 items match, 18 of 18 annex C hypotheses confirmed); 9 for I2, proven on real data but with the definitions not yet confirmed by sales and operations; 7 for I3 (includes visual acceptance, no delivery evidence yet).
+- Confidence: 10 for I1, proven by delivery (13 of 13 items match, 18 of 18 annex C hypotheses confirmed); 9 for I2, proven on real data but with the definitions not yet confirmed by sales and operations; 9 for I3, proven on a clean run (105 screen against gold comparisons, no failure; maps checked by the pilot) but not yet used by the four teams.
 - Ease: I3 is the widest delivery (gold plus panel).
 - Panel cut order if time runs out: cards and sales, reliability, logistics, quality, maps last (PRD 10).
 
@@ -98,3 +99,4 @@ Ideas are linked to goals via the `Goal` column. Each gets an ICE score (see `do
 | 2026-12-28 | I3 | Harvested task fj-013-logistics-quality-tabs — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-014-customers-sellers-maps-tab — still In Progress (open tasks remain) |
 | 2026-12-28 | I3 | Harvested task fj-015-panel-acceptance → Done |
+| 2026-12-28 | G3, I3 | Review: G3 Achieved (4 of 4 team questions match between panel and gold, PRD 9 met on a clean run, maps checked by the pilot in a normal browser). I3 confidence 7 → 9 (ICE 280 → 360); impact confirmed. G1, G2, I1 and I2 unchanged; no active goal left |
