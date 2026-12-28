@@ -2,7 +2,7 @@
 task_id: fj-002
 title: Bronze ingestion of the 9 sources
 goal: run.py writes one all-text Parquet per CSV into data/bronze, covered by acceptance tests.
-status: PLANNING
+status: DONE
 tags:
   - area/data
   - stack/python
@@ -15,7 +15,7 @@ epic: fj-E01
 depends_on: [fj-001]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
+completed_at: 2026-12-28
 related_learnings: []
 ---
 
@@ -487,21 +487,40 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+No deviations from plan.
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`
+- `uv sync --locked`
+- One-off check of a short and a long record after 100,000 good rows
+- `uv run python run.py` on the real data, then the verification script of Task 4
+- `git status --porcelain --untracked-files=all | grep -E '\.(csv|parquet)$'`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- pytest: 18 passed, 0 failed (9 bronze, 9 scaffold). Red first: collection of `tests/test_bronze.py` failed on the missing `run` module.
+- Ruff check and format check: clean. `uv sync --locked` exit 0.
+- Late malformed records: both rejected with `duckdb.InvalidInputException`.
+- Verification script exit 0: 9 tables, source columns in CSV order plus the 2 metadata columns, all `VARCHAR`, counts equal to Python `csv`.
+- Git data check: no output (grep exit 1).
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: feature/fj-002-bronze-ingestion (uncommitted)
+  - Command: `uv run python run.py` (DuckDB 2.0.1), then the verification script and `sha256sum -c` on `data/raw`
+  - Summary: orders 99,441; order_items 112,650; order_payments 103,886; order_reviews 99,224; customers 99,441; sellers 3,095; products 32,951; category_translation 71; geolocation 1,000,163; total 1,550,922 in 1.73s. All equal PRD annex A. Raw files unchanged (9 checksums OK).
+  - Raw output: terminal only (not stored); summarized here.
+
+## Delivery summary
+
+The bronze layer: `pipeline/ingest.py` turns the 9 CSVs of `data/raw` into all-text Parquet files in `data/bronze`, `run.py` runs it and logs step, rows and duration, and `tests/test_bronze.py` covers the contract on synthetic files. Delivery entry: `ledger/deliveries/2026-12-28-fj-002-bronze-ingestion.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 18 passed; `uv run ruff check .`, `uv run ruff format --check .` and `uv sync --locked` exit 0; late short and long records rejected. Real-data run by the agent on 2026-12-28: 9 tables, 1,550,922 records, equal to an independent CSV parser and PRD annex A; raw checksums unchanged.
+- **Notes promoted:** none; the record is `No deviations from plan.`
+- **Learnings and decisions:** none.
+- **Idea Bank:** I1 stays In Progress (open tasks remain)
