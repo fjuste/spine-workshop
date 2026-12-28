@@ -22,3 +22,4 @@ task: fj-011-panel-shell-sales-tab
 
 **Recurrences:**
 - (append-only — one line per recurrence with date and task ref)
+- 2026-12-28 — task fj-016-workshop-slides (a descendant selector sized nested nodes and text spilled out of inner boxes; the DOM stage test passed, screenshots showed it)
