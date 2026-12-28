@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivalar</title>
+<style>
+{{style}}</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <svg class="casa" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>
+    </svg>
+    <svg class="nome" viewBox="0 0 116 32" role="img" aria-label="Vivalar">
+      <path d="M3 4l8 24 8-24"/>
+      <path d="M26 13v15M26 6v.1"/>
+      <path d="M33 13l6 15 6-15"/>
+      <path d="M65.5 20.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0M65.5 13v15"/>
+      <path d="M73 4v24"/>
+      <path d="M95.5 20.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0M95.5 13v15"/>
+      <path d="M103 13v15M103 20c.5-5 4.5-8 10-6.5"/>
+    </svg>
+    <p>Tudo para viver bem em casa</p>
+  </div>
+  <div class="acoes">
+    <span id="carga"></span>
+    <button type="button" id="tema">Tema escuro</button>
+  </div>
+</header>
+<nav class="menu" aria-label="Abas"></nav>
+<main>
+  <div class="cabecalho">
+    <h1 id="titulo"></h1>
+    <div class="filtros">
+      <label>De <select data-filtro="de"></select></label>
+      <label>Até <select data-filtro="ate"></select></label>
+      <label>Estado do cliente <select data-filtro="uf"></select></label>
+      <label>Status <select data-filtro="status"></select></label>
+      <label>Categoria <select data-filtro="categoria"></select></label>
+      <label>Estado do vendedor <select data-filtro="uf_vendedor"></select></label>
+      <button type="button" id="limpar">Limpar filtros</button>
+    </div>
+  </div>
+  <div class="cartoes"></div>
+  <div class="grade"></div>
+</main>
+<script>{{plotly}}</script>
+<script type="application/json" id="dados">{{dados}}</script>
+{{scripts}}
+<script>Vivalar.start();</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+/* Every color of the panel is written here, as a token of each theme (PRD 5.1). */
+:root, [data-tema="claro"] {
+  color-scheme: light;
+  --fundo: #F2F2F2;
+  --bloco: #FFFFFF;
+  --texto: #1F2933;
+  --apoio: #52606D;
+  --principal: #0F4C5C;
+  --alerta: #E36414;
+  --borda: #D9DEE2;
+  --barra: #CFE0E4;
+  --tom-2: #3B7A8A;
+  --tom-3: #7FAAB5;
+  --tom-4: #BFD4DA;
+  --topo: #0F4C5C;
+  --sobre-topo: #FFFFFF;
+}
+
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #0E1417;
+  --bloco: #172126;
+  --texto: #E6EDF0;
+  --apoio: #A7B4BB;
+  --principal: #5FB3C4;
+  --alerta: #F28C4B;
+  --borda: #2A383F;
+  --barra: #24505A;
+  --tom-2: #3B7F8C;
+  --tom-3: #8FCBD7;
+  --tom-4: #BFE2E9;
+}
+
+/* Three text sizes (14 support, 18 title, 28 value), two weights, spacing in multiples of 8. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2 { margin: 0; font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+/* Line icons of the shell and the cards only: Plotly styles its own SVG. */
+.marca svg, .menu svg, .sparkline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button, select {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--bloco);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--principal); outline-offset: 2px; }
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--topo);
+  color: var(--sobre-topo);
+}
+.marca, .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.casa { width: 32px; height: 32px; }
+.marca .nome { width: 116px; height: 32px; stroke-width: 3.5; }
+.topo button { border-color: var(--sobre-topo); background: transparent; color: var(--sobre-topo); }
+.topo :focus-visible { outline-color: var(--sobre-topo); }
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--bloco);
+}
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 3px solid transparent;
+  color: var(--apoio);
+  text-decoration: none;
+}
+.menu a[aria-current="page"] {
+  border-bottom-color: var(--principal);
+  color: var(--principal);
+  font-weight: 600;
+}
+.menu svg { width: 24px; height: 24px; }
+
+main { max-width: 1440px; margin: 0 auto; padding: 24px; }
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.filtros label { display: flex; flex-direction: column; min-width: 0; color: var(--apoio); }
+.filtros select { max-width: 100%; }
+
+.cartoes, .grade { display: grid; gap: 16px; }
+.cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.cartoes:empty { display: none; }
+.grade { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.card, .bloco {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--bloco);
+}
+.card h2 { color: var(--apoio); font-size: 14px; font-weight: 400; }
+.valor { margin: 8px 0; font-size: 28px; font-weight: 600; }
+.sparkline { display: block; width: 100%; height: 32px; margin-top: 8px; stroke: var(--principal); }
+.bloco-full { grid-column: span 12; }
+.bloco-wide { grid-column: span 8; }
+.bloco-half { grid-column: span 6; }
+.bloco-narrow { grid-column: span 4; }
+.subtitulo, .nota-filtro, .nota, .sem-dados { margin-top: 8px; color: var(--apoio); }
+.corpo { margin-top: 16px; }
+
+.grafico { min-width: 0; }
+.grafico + .nota { margin-top: 16px; }
+
+/* Tables: quiet header, spaced rows, numbers to the right, a bar behind a ranking value. */
+.rolagem { overflow-x: auto; }
+.rolagem + .rolagem, .grafico + .rolagem { margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid var(--borda); text-align: left; }
+th { color: var(--apoio); font-weight: 400; }
+.num { text-align: right; white-space: nowrap; }
+/* The cell is its own stacking context, so the bar stays behind the label and the value. */
+.com-barra { position: relative; z-index: 0; min-width: 120px; }
+.barra {
+  position: absolute;
+  z-index: -1;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  border-radius: 4px;
+  background: var(--barra);
+}
+tr.destaque { background: var(--borda); font-weight: 600; }
+.etiqueta {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--fundo);
+}
+.etiqueta-alerta { border-color: var(--alerta); }
+
+/* Free text, such as the definitions of the reliability tab. */
+.texto h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+.texto p { margin: 8px 0; }
+.texto dl { margin: 0; }
+.texto dt { margin-top: 16px; font-weight: 600; }
+.texto dd { margin: 0; }
+
+/* A table does not fit a narrow block: each row takes two columns of "label over value". */
+@media (min-width: 1080px) {
+  .bloco-narrow thead { display: none; }
+  .bloco-narrow table, .bloco-narrow tbody { display: block; }
+  .bloco-narrow tr {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    column-gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--borda);
+  }
+  .bloco-narrow td { border: 0; padding: 0; text-align: left; }
+  .bloco-narrow td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .bloco-narrow td:not(:first-child)::before {
+    content: attr(data-label) ": ";
+    color: var(--apoio);
+  }
+}
+
+@media (max-width: 1079px) {
+  .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade > .bloco { grid-column: 1 / -1; }
+}
+
+@media (max-width: 719px) {
+  main { padding: 16px; }
+  .topo, .menu { padding-right: 16px; padding-left: 16px; }
+  .cartoes { grid-template-columns: minmax(0, 1fr); }
+  /* Equal columns, so a long option never widens the page. */
+  .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .filtros select { width: 100%; }
+  /* Rows stack, one "label: value" line per cell. */
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 8px 0; border-bottom: 1px solid var(--borda); }
+  td { border: 0; padding: 0 8px; }
+  td.num { text-align: left; white-space: normal; }
+  td::before { content: attr(data-label) ": "; color: var(--apoio); }
+  .barra { top: 0; bottom: 0; }
+  /* The muted color falls under 4.5 to 1 on the bar. */
+  td.com-barra::before { color: var(--texto); }
+}

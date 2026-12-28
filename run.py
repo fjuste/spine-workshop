@@ -2,7 +2,7 @@
 
 import logging
 
-from pipeline import gold, ingest, profile, quality, silver
+from pipeline import gold, ingest, painel, profile, quality, silver
 
 
 def main() -> None:
@@ -13,6 +13,7 @@ def main() -> None:
     silver.run()
     quality.run()
     gold.run()
+    painel.run()
 
 
 if __name__ == "__main__":

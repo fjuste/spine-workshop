@@ -2,7 +2,7 @@
 task_id: fj-011
 title: Panel shell and sales tab
 goal: run.py writes painel/index.html with the Vivalar shell, filters, themes and the sales tab, showing the same numbers as a direct gold query.
-status: PLANNING
+status: DONE
 tags:
   - area/ui
   - area/data
@@ -16,8 +16,8 @@ epic: fj-E03
 depends_on: [fj-009, fj-010]
 created_at: 2026-12-28
 updated_at: 2026-12-28
-completed_at:
-related_learnings: []
+completed_at: 2026-12-28
+related_learnings: [LEARN-002, LEARN-003]
 ---
 
 # fj-011-panel-shell-sales-tab
@@ -327,21 +327,49 @@ If execution stops midway (blocker, end of session), append a `resume` entry wit
 
 When nothing deviated, keep a single line: `No deviations from plan.`
 
+- 2026-12-28 — deviation — Each `tab_*.js` runs inside its own `{ }` block in the page (the plan puts each file in a `<script>` as it is): two tab files with the same top level name stopped the whole page (`Identifier 'ICON' has already been declared`, reproduced by the contract test), and the tab tasks are written apart. → no promotion
+- 2026-12-28 — deviation — Styles beyond the plan: tokens `--topo` and `--sobre-topo`; from 1080 px up, a table in a `narrow` block lays each row in two "label: value" columns (the payments table was clipped); under 720 px the filters are a two-column grid and the label over a ranking bar uses `--texto` (the muted color is under 4.5:1 on `--barra` in the dark theme). → no promotion
+- 2026-12-28 — deviation — Tests: the contract tab also lists `uf_vendedor` (to use `columns` on seller rows); `PANEL_SAMPLES` has one 45-character category name, `portateis_cozinha_e_preparadores_de_alimentos`; tests beyond the plan cover formats, hash writing, block order, unique orders, the map left-out quantity and the percent card. → no promotion
+- 2026-12-28 — decision — Contract points the plan left open, which the tab tasks rely on: `data-chart` `x` holds the labels Plotly receives (formatted, as "jan/17"); `Vivalar.table` with no rows shows "Sem dados para este filtro." and no `<table>`; the filter note calls `periodo` "Período"; `Vivalar.table` also shows money of raw gold rows in reais. → no promotion
+- 2026-12-28 — incident — Chart labels looked outlined: a global `svg { stroke }` rule in `style.css` reached Plotly's SVG. Fix: the rule is scoped to `.marca`, `.menu` and `.sparkline`. No test saw it; the screenshot did. → LEARN-002
+- 2026-12-28 — incident — At 390 px the real page scrolled sideways (scroll width 376, client 375) while the synthetic phone test passed: a select takes the width of its longest option and the sample names were short. Fix: two-column filter grid; with the long name in the sample the test failed before the fix. → LEARN-003
+- 2026-12-28 — environment — With `--virtual-time-budget` and software WebGL, `scattermap` records "Style is not done loading." and draws no base map. In real time (DevTools protocol) it draws both base styles with the points, with no error, also when the theme button renders again during the load. → no promotion
+
 ## Execution evidence
 
 (Written by `/spine-execute` before `status: REVIEW`. Never paste secrets, tokens, keys, or credentials — redact them and point to where the raw output is stored.)
 
 **Tests executed:**
 
-- `[command]`
+- `uv run pytest -rs`
+- `uv run ruff check .` and `uv run ruff format --check .`
+- `uv run python run.py`
 
 **Test results:**
 
-- [passed/failed counts, notable failures and how they were resolved]
+- 139 passed, none skipped (40 in `tests/test_painel.py`, all new). Ruff: all checks passed, 19 files formatted.
+- `run.py`: `step=painel bytes=7900073`. Test-first: each group of tests failed before its code.
 
-**Manual / external evidence:** (one entry per run; omit when none)
+**Manual / external evidence:**
 
-- Who ran it: [person or agent] | When: YYYY-MM-DD | Commit/branch: [sha or branch]
-  - Command: `[command or procedure]`
-  - Summary: [observed result]
-  - Raw output: [path, CI link, or ticket — not pasted inline]
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: `feature/fj-011-panel-shell-sales-tab`, before the delivery commit
+  - Command: `painel_dom.dump` of `painel/index.html` against `painel_dom.query` on `data/gold`
+  - Summary: at `#aba=vendas` 13449529.68, 2234177.06, 97910 and ticket 137.37; at `#aba=vendas&de=2018-01&ate=2018-06&uf=SP` 2241405.43, 305969.62, 17656 and 126.95, equal to the query, every card with a variation. `dump_phone` on the real page: scroll width 375, client width 375, one column.
+  - Raw output: terminal of the execution session, not kept
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: same
+  - Command: `google-chrome --headless=new --screenshot`, 1366×1800 and a 390 px iframe, light and dark
+  - Summary: looked at by the agent. At 1366 px two chart blocks before scrolling, aligned grid, no clipped label, readable donut; one column on the phone. The defects found are in the notes and were fixed. Mouse hover was not looked at, and no person has opened the page in a normal browser.
+  - Raw output: `/tmp/claude-1000/s/422951711902/scratchpad/shots/` (temporary)
+- Who ran it: agent | When: 2026-12-28 | Commit/branch: same
+  - Command: a throwaway map tab over the real `gold_mapa`, outside the repository, driven by the DevTools protocol with software WebGL and the network on
+  - Summary: 14,792 customer points drawn on `carto-positron` and `carto-darkmatter`, no error
+  - Raw output: `/tmp/claude-1000/s/422951711902/scratchpad/map/` (temporary)
+
+## Delivery summary
+
+`run.py` now ends by writing `painel/index.html`, one self-contained file with the 12 gold tables, the Vivalar shell, filters in the URL hash, light and dark themes and the Vendas tab of PRD 5. It also fixes the `core.js` contract (cards, blocks, tables, line, bars, donut and map charts, formats) that the next tabs use by adding one `tab_<name>.js` each. Delivery entry: `ledger/deliveries/2026-12-28-fj-011-panel-shell-sales-tab.md`.
+
+- **Evidence (from `## Execution evidence`):** `uv run pytest` 139 passed (40 new, none skipped); `ruff check` and `ruff format --check` clean; `run.py` wrote 7,900,073 bytes. Agent, 2026-12-28: cards equal the query on the real gold, screenshots at 1366 px and 390 px in both themes, map helper drawn with software WebGL. No person has looked at the page in a normal browser.
+- **Notes promoted:** the CSS incident to LEARN-002 and the phone width incident to LEARN-003; the three `deviation`, the `decision` and the `environment` notes stay in the task (no promotion).
+- **Learnings and decisions:** LEARN-002 and LEARN-003; no decision entry, the choices made here are easy to change and the rest was decided in epic fj-E03.
+- **Idea Bank:** I3 stays In Progress (open tasks remain)
