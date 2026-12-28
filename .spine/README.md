@@ -41,21 +41,19 @@ The split of work is fixed: the model writes the text (plans, delivery notes, le
 ```mermaid
 flowchart LR
     bootstrap["/spine-bootstrap<br/>fill global memory"] --> roadmap["/spine-roadmap<br/>goals + ICE-scored ideas"]
-    roadmap --> epic["/spine-epic I&lt;n&gt;<br/>epic, every task planned"]
+    roadmap --> epic["/spine-epic G&lt;n&gt;<br/>epic, every task planned"]
     roadmap --> plan["/spine-plan<br/>one task planned"]
     epic --> execute["/spine-execute<br/>branch, TDD, evidence"]
     plan --> execute
     execute --> harvest["/spine-harvest<br/>close, learn, merge into develop"]
     harvest --> roadmap
-    harvest --> promote["/spine-promote<br/>develop to master"]
 ```
 
 1. **Bootstrap** (once per project): `/spine-bootstrap` assesses the code, or interviews you on an empty repository, and fills `docs/memory/global/`.
 2. **Roadmap:** `/spine-roadmap` writes goals and an Idea Bank scored with ICE (Impact, Confidence, Ease).
-3. **Plan:** `/spine-plan` plans one task; `/spine-epic I<n>` splits one idea into dependent tasks and plans all of them. Either writes task files (goal, acceptance criteria, test strategy, implementation plan) and stops for your approval.
+3. **Plan:** `/spine-plan` plans one task; `/spine-epic G<n>` splits the ideas you select from one goal into dependent tasks and plans all of them. Either writes task files (goal, acceptance criteria, test strategy, implementation plan) and stops for your approval.
 4. **Execute:** `/spine-execute` opens the task branch from `develop`, implements test-first, records execution notes and evidence in the task file, and runs the Completion Gate. Given an epic, it runs every ready task, one fresh subagent each.
 5. **Harvest:** `/spine-harvest` closes the task, writes the delivery entry plus any learning or decision, then commits, merges the branch into `develop` and deletes it.
-6. **Promote:** when you release, `/spine-promote` takes `develop` up the GitFlow chain (staging, production, master).
 
 **Session start.** Rule 02 makes the agent run `spine.py memory digest` and read that compact view instead of every memory file, so the context stays small as the project grows. When you come back to a project, `spine.py brief` tells you where it stands and the next command, without spending tokens.
 
@@ -100,7 +98,7 @@ Then open (or reload) the project in your agent IDE and run, in order:
 ```
 /spine-bootstrap        # fill docs/memory/global/ (code assessment, or a kickoff interview on an empty repo)
 /spine-roadmap          # goals and ICE-scored Idea Bank
-/spine-plan I1          # plan one task (or /spine-epic I1 for a multi-task idea)
+/spine-plan I1          # plan one task (or /spine-epic G1 for a series of tasks)
 /spine-execute          # implement the planned task
 /spine-harvest          # close it, record learnings, merge into develop
 ```
@@ -139,12 +137,12 @@ Run them in the agent IDE. `spine.py install` wires them: Cursor reads `.cursor/
 |---|---|---|
 | `/spine-bootstrap` | Deep assessment of the codebase (or the kickoff interview on an empty repo) and fill of `docs/memory/global/` and Current state; optional briefing as argument. Never plans | deep |
 | `/spine-roadmap` | Fill or update `roadmap.md`: GIST-informed Goals and an ICE-scored Idea Bank; `--review` re-scores and dates completed items | deep |
-| `/spine-epic` | Turn one Idea Bank item (`I<n>`) into an epic file and plan every task of it behind one approval gate; a re-run plans the tasks still unplanned | deep |
+| `/spine-epic` | Turn one roadmap Goal (`G<n>`) into an epic and plan every task of the ideas you select behind one approval gate; a re-run plans what is still missing | deep |
 | `/spine-plan` | Plan one task with `task new` (from an Idea Bank item, a description or a native Plan draft), run `@grill-me` discovery when scope is unclear, validate the file and ask for approval; re-plans one epic task in place | deep |
 | `/spine-execute` | Implement one task from `task start` to `task review` (TDD, execution notes, evidence); given an epic, run every ready task, one fresh subagent each, and stop at the first failure | standard |
 | `/spine-harvest` | Part A: `task close`, delivery entry, learnings, decisions, Current state. Part B: `task ship` (commit, merge into `develop`, delete the branch); never pushes | standard |
 | `/spine-commit` | Commit the current changes with branch safety checks and a Conventional Commits message | standard |
-| `/spine-promote` | Maintainer flow: commit, push `develop` and cascade the merge to `staging`, `production` and `master`. It pushes: use it only when you release | standard |
+| `/spine-promote` | Spine maintainer-only, never installed into consumer projects: commit, push `develop` and cascade the merge to `staging`, `production` and `master`. It pushes: use it only when you release | standard |
 | `/spine-update` | Refresh an installed consumer project through `spine.py update`, keeping `docs/memory/` | standard |
 
 ### `spine.py`
@@ -358,7 +356,7 @@ docs/memory/
 
 **Task IDs** are `<prefix>-NNN` (`fj-001`) so developers planning on different branches never collide: `python3 .spine/scripts/spine.py task next-id` prints the next one. The prefix is `git config spine.prefix`, else the initials of `git config user.name` ("Fernando Juste" → `fj`); the sequence is per prefix. Legacy `NNN` task files stay valid. Known limits: one developer planning on two branches at once can still collide on their own prefix, and two developers with the same initials must set `spine.prefix` (`git config spine.prefix fjs`).
 
-**Epics** group the tasks that deliver one Idea Bank item (Goal → Epic → Task). `/spine-epic I<n>` runs `@grill-me` on the idea, writes an epic file (`epics/fj-E01-<slug>.md`: goal, acceptance criteria, decomposition rationale; never a task list or a status) and one task file per task (`task new --epic`), plans every task (discovery in the main session, plan writing in a fresh subagent per task), then asks for approval once; a re-run plans only the tasks `epic status` lists as `Unplanned`. Each task names its epic and its dependencies in its own frontmatter (`epic: fj-E01`, `depends_on: [fj-002]`) and inherits the epic's `roadmap_idea`, so harvesting the last task closes the idea. `/spine-plan` re-plans one task in place. `/spine-execute <epic>` runs the ready tasks one after another, one fresh subagent each (`task start` to `task ship` per task), stops at the first failure and never pushes. `python3 .spine/scripts/spine.py epic status <epic_id>` derives the epic status (`PLANNING`, `IN_PROGRESS`, `DONE`) and lists the **ready** tasks (not done, every dependency done), the **blocked** ones and the done ones; `spine.py epic next-id` prints the next `<prefix>-E<NN>`; `python3 .spine/scripts/spine_validate.py epic [PATH]` fails on a dependency cycle, an unknown dependency, a task whose epic has no file and a malformed epic. Running tasks in parallel (orchestrator, git worktrees) is a later step; the ready list is its input.
+**Epics** group the tasks that deliver one increment of a roadmap Goal, across one or more of its ideas (Goal → Epic → Task). `/spine-epic G<n>` lists the goal's `Candidate` ideas by ICE, runs `@grill-me` on the ones you select, writes an epic file (`epics/fj-E01-<slug>.md`: goal, selected ideas, acceptance criteria, decomposition rationale; never a task list or a status) and one task file per task (`task new --epic`), plans every task (discovery in the main session, plan writing in a fresh subagent per task), then asks for approval once and sets the selected ideas `In Progress`; above 7 tasks it warns and you choose. A re-run plans the tasks `epic status` lists as `Unplanned` and creates a task for any selected idea that has none; a new epic for the goal starts only when its earlier ones are `DONE`. Each task names its epic and its dependencies in its own frontmatter (`epic: fj-E01`, `depends_on: [fj-002]`) and the idea it delivers (`roadmap_idea`), so harvesting an idea's last task closes the idea. A goal becomes `Achieved` only by its outcome metric in `/spine-roadmap --review`. Older epics that carry `roadmap_idea` instead of `roadmap_goal` stay valid. `/spine-plan` re-plans one task in place. `/spine-execute <epic>` runs the ready tasks one after another, one fresh subagent each (`task start` to `task ship` per task), stops at the first failure and never pushes. `python3 .spine/scripts/spine.py epic status <epic_id>` derives the epic status (`PLANNING`, `IN_PROGRESS`, `DONE`) and lists the **ready** tasks (not done, every dependency done), the **blocked** ones and the done ones; `spine.py epic next-id` prints the next `<prefix>-E<NN>`; `python3 .spine/scripts/spine_validate.py epic [PATH]` fails on a dependency cycle, an unknown dependency, a task whose epic has no file and a malformed epic. Running tasks in parallel (orchestrator, git worktrees) is a later step; the ready list is its input.
 
 **Task files** use Obsidian-style YAML frontmatter (`tags`, `status`, `goal`, `branch`, `base`, …). Reference template: `templates/docs/memory/active_tasks/_task-template.md`. Optional `## Implementation Plan` holds bite-sized Task/Step detail for `/spine-execute`. Two sections follow it: `## Execution notes` (dated, typed, append-only entries written by `/spine-execute` when each deviation, incident, rework, decision, out-of-scope finding, or environment fact happens, plus a `resume` entry when execution stops midway — or `No deviations from plan.`) and `## Execution evidence` (tests executed, results, manual/external runs; never secrets). `/spine-harvest` reads both as its primary source, so it can run in a new session, and marks each note with its destination (`→ LEARN-NNN`, `→ DEC YYYY-MM-DD-slug`, `→ no promotion`).
 
@@ -444,7 +442,7 @@ The template pins no model, so this profile is opt-in: paste it into your projec
 |---|---|---|---|---|
 | `ask` | chat, ideation, questions | `opencode-go/deepseek-v4.1-flash` | `low` | Low latency and cost; read-only work needs no deep reasoning. |
 | `spine-deep` | `/spine-plan`, `/spine-epic`, `/spine-roadmap`, `/spine-bootstrap` | `opencode-go/glm-5.4` | `high` | A wrong plan costs rework in every later step: spend the reasoning budget here. |
-| `spine-standard` | `/spine-execute`, `/spine-harvest`, `/spine-commit`, `/spine-promote`, `/spine-update` | `opencode-go/deepseek-v4.1-flash` | `high` | Fast tool-calling loops and cheap input tokens; `high` keeps multi-file diffs reliable. |
+| `spine-standard` | `/spine-execute`, `/spine-harvest`, `/spine-commit`, `/spine-update` | `opencode-go/deepseek-v4.1-flash` | `high` | Fast tool-calling loops and cheap input tokens; `high` keeps multi-file diffs reliable. |
 
 ```json
 {
@@ -694,7 +692,7 @@ pytest -v -x tests/unit/test_<module>.py::test_<function_name>
 
 - Removed the optional code-structure graph integration (rules, `ask` agent, commands, installer flags, a validator subcommand, templates): agents use the memory bank, grep and file reads. Rationale: the 2026-12-04 decision under `docs/memory/ledger/decisions/`
 - Lifecycle verbs (`spine.py task`): `task new`, `task start`, `task review`, `task close` and `task ship` take the mechanical steps out of plan, execute and harvest (IDs, branches, `status`, the move to `completed_tasks/`, delivery skeletons, indexes, the merge into `develop`; `--dry-run`, exit codes `0`/`1`/`2`, never pushes); the commands keep the text work. Delivery commands need a `.spine` that has them: run `spine.py update` otherwise
-- Epic planning: `/spine-epic` creates the epic and plans every one of its tasks behind one approval gate (`@grill-me` discovery in the main session, plan writing in a fresh subagent per task)
+- Epic planning: `/spine-epic G<n>` creates the epic and plans every one of its tasks behind one approval gate (`@grill-me` discovery in the main session, plan writing in a fresh subagent per task)
 - OpenCode reads the Spine rules from `.spine/rules/` instead of GitHub URLs, so rules and scripts come from the same clone; `update` migrates the old URL entries
 - Epic execution: `/spine-execute <epic>` runs the ready tasks one at a time, one fresh subagent each, from `task start` to `task ship`, and stops at the first failure
 - Pilot language: `git config spine.language <tag>` sets the language the agent uses with the pilot; memory, code and commits stay English

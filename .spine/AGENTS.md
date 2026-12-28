@@ -310,7 +310,7 @@ docs/memory/
 
 **Task IDs:** `<prefix>-NNN` (`fj-001`), allocated by `python3 .spine/scripts/spine.py task next-id`: prefix from `git config spine.prefix`, else the initials of `git config user.name`; sequence per prefix over `active_tasks/` and `completed_tasks/`. Legacy `NNN` files stay valid (no migration); new branches are `feature/<task_id>-<name>`. Known limits: one developer on two branches can still collide on their own prefix; two developers with the same initials must set `spine.prefix`. Logic: `scripts/spine_cli/task_ids.py`.
 
-**Epics:** Goal → Epic → Task. `/spine-epic I<n>` turns one Idea Bank item into `epics/<prefix>-E<NN>-<slug>.md` (goal, acceptance criteria, decomposition rationale; never a task list or a stored status) plus one task file per task (`task new --epic`) carrying `epic: <epic_id>`, `depends_on: [<task_id>, …]` and the inherited `roadmap_idea`; it plans every task behind one approval gate, and a re-run plans the tasks `epic status` lists as `Unplanned`. Dependencies live only in task frontmatter. `python3 .spine/scripts/spine.py epic status <epic_id>` derives the status and lists ready, blocked and done tasks; `epic next-id` allocates `<prefix>-E<NN>` (prefix as for task IDs); `python3 .spine/scripts/spine_validate.py epic [PATH]` checks cycles, unknown dependencies, missing epic files and epic frontmatter. `/spine-plan` re-plans one task in place and warns when its dependencies are not done. `/spine-execute <epic>` runs the ready tasks one at a time, one fresh subagent each, and stops at the first failure. Parallel runs (worktrees) and a verifier are a follow-up (roadmap I32). Logic: `scripts/spine_cli/epics.py`; spec: `rules/02-memory-bank.md` § Epics.
+**Epics:** Goal → Epic → Task. `/spine-epic G<n>` turns the `Candidate` ideas the pilot selects from one roadmap goal into `epics/<prefix>-E<NN>-<slug>.md` (`roadmap_goal`, goal, selected ideas, acceptance criteria, decomposition rationale; never a task list or a stored status) plus one task file per task (`task new --epic`) carrying `epic: <epic_id>`, `depends_on: [<task_id>, …]` and the `roadmap_idea` it delivers (`--idea`); it plans every task behind one approval gate, and a re-run plans the tasks `epic status` lists as `Unplanned` and creates one for any selected idea without a task. A goal may have several epics; older epics with `roadmap_idea` stay valid; a goal is `Achieved` only through `/spine-roadmap --review`. Dependencies live only in task frontmatter. `python3 .spine/scripts/spine.py epic status <epic_id>` derives the status and lists ready, blocked and done tasks; `epic next-id` allocates `<prefix>-E<NN>` (prefix as for task IDs); `python3 .spine/scripts/spine_validate.py epic [PATH]` checks cycles, unknown dependencies, missing epic files and epic frontmatter. `/spine-plan` re-plans one task in place and warns when its dependencies are not done. `/spine-execute <epic>` runs the ready tasks one at a time, one fresh subagent each, and stops at the first failure. Parallel runs (worktrees) and a verifier are a follow-up (roadmap I32). Logic: `scripts/spine_cli/epics.py`; spec: `rules/02-memory-bank.md` § Epics.
 
 **Task files:** Obsidian-style YAML frontmatter (`task_id`, `title`, `goal`, `status`, `tags`, `branch`, `base`, `roadmap_idea`, `created_at`, `updated_at`, …). Template: `templates/docs/memory/active_tasks/_task-template.md`.
 
@@ -392,13 +392,13 @@ Available in `commands/`:
 - `scripts/spine.py` — deterministic setup: symlinks, `docs/` seed, `opencode.json`, MkDocs opt-in and the pre-commit hook (`install` vendors by default, `--symlink`, `--no-pre-commit`; `update`, `vendor`, `uninstall`)
 - `/spine-update` — safe refresh via `python3 .spine/scripts/spine.py update`
 - `/spine-bootstrap` — initial assessment and memory bank fill
-- `/spine-epic` — break one Idea Bank item into an epic and plan every one of its tasks (`deep`; one approval gate)
+- `/spine-epic G<n>` — break the selected ideas of one roadmap goal into an epic and plan every one of its tasks (`deep`; one approval gate)
 - `/spine-plan` — task plan in memory bank via `task new` (native Plan draft as input; conditional `@grill-me` discovery); re-plans one epic task in place
 - `/spine-execute` — implement one task (`task start` to `task review`) or, given an epic, every ready task of it
 - `/spine-harvest` — consolidate learnings and close the task with `task close` (Part A, docs), then `task ship` commits, merges into `develop` and returns to it (Part B, git; never pushes)
 - `/spine-roadmap` — fill or update roadmap with GIST-informed Goals and ICE-scored Idea Bank
 - `/spine-commit` — commit with branch safety checks
-- `/spine-promote` — GitFlow branch promotion
+- `/spine-promote` — GitFlow branch promotion; maintainer-only (`internal: true`), published only when the project is the Spine clone and removed from consumers on install/update
 
 ### Gitignore in consumer projects
 

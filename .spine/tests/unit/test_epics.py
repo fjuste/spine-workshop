@@ -187,6 +187,26 @@ def test_epic_without_frontmatter_is_an_error(tmp_path: Path) -> None:
     assert any("frontmatter" in error for error in epics.validate_epics(root))
 
 
+@pytest.mark.parametrize(
+    ("replacement", "valid"),
+    [
+        ("roadmap_goal: G1\n", True),
+        ("roadmap_idea: I1\n", True),
+        ("", False),
+        ("roadmap_goal:\nroadmap_idea:\n", False),
+    ],
+)
+def test_epic_needs_a_roadmap_goal_or_a_roadmap_idea(tmp_path: Path, replacement: str, valid: bool) -> None:
+    root = make_bank(tmp_path)
+    path = add_epic(root, "fj-E01")
+    path.write_text(path.read_text(encoding="utf-8").replace("roadmap_idea: I1\n", replacement), encoding="utf-8")
+    errors = epics.validate_epics(root)
+    if valid:
+        assert errors == []
+    else:
+        assert any("roadmap_goal" in error and "roadmap_idea" in error for error in errors), errors
+
+
 def test_validate_with_epic_file_ignores_other_epics(tmp_path: Path) -> None:
     root = make_bank(tmp_path)
     good = add_epic(root, "fj-E01")

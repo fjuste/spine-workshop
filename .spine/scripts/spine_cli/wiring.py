@@ -8,11 +8,14 @@ from pathlib import Path
 
 from spine_cli.constants import CORE_RULES, CORE_SKILLS, KNOWN_TARGETS
 from spine_cli.log import Log, die
+from spine_cli.paths import same_path
 from spine_cli.skills import available_skills, installed_skills, markdown_names
 from spine_cli.workflow_skills import (
     WORKFLOW_TARGETS,
     command_description,
     command_model_tier,
+    internal_names,
+    published_names,
     render_skill_markdown,
     workflow_names,
 )
@@ -331,7 +334,7 @@ def install_cursor(
         force=force,
     )
     _install_named_files(
-        markdown_names(content / "commands"),
+        [f"{name}.md" for name in published_names(project, content)],
         content / "commands",
         project / ".cursor" / "commands",
         "../../.spine/commands",
@@ -426,7 +429,7 @@ def install_opencode(
     print("\n=== OpenCode (project-level) ===")
     warn_global_opencode_agents(log)
     _install_named_files(
-        markdown_names(content / "commands"),
+        [f"{name}.md" for name in published_names(project, content)],
         content / "commands",
         project / ".opencode" / "commands",
         "../../.spine/commands",
@@ -535,7 +538,7 @@ def publish_workflow_skills(
     """
     if not (targets & WORKFLOW_TARGETS):
         return
-    names = workflow_names(content)
+    names = published_names(project, content)
     if not names:
         return
     print("\nWorkflow skills (Claude Code and Antigravity):")
@@ -577,6 +580,45 @@ def publish_workflow_skills(
                 force=force,
             )
     remove_legacy_workflows(project, set(names), log)
+
+
+def remove_internal_commands(project: Path, content: Path, log: Log) -> None:
+    """Remove internal commands that older installs wired into a consumer.
+
+    Does nothing when the project is the Spine clone. A command directory that
+    is itself a symlink is left alone, so nothing is deleted through it.
+
+    Args:
+        project: Project root being wired.
+        content: Spine tree that holds ``commands/``.
+        log: Progress logger.
+    """
+    if same_path(project, content):
+        return
+    for name in internal_names(content):
+        for relative in (
+            f".cursor/commands/{name}.md",
+            f".opencode/commands/{name}.md",
+            f".agents/skills/{name}",
+            f".claude/skills/{name}",
+            f".cursor/skills/{name}",
+        ):
+            path = project / relative
+            if not path.exists() and not path.is_symlink():
+                continue
+            if path.parent.is_symlink():
+                # A linked skills tree is cleaned through the .agents/skills entry.
+                if path.parent.name != "skills":
+                    log.warn(f"{relative}: parent is a symlink, remove it by hand")
+                continue
+            if log.dry_run:
+                log.dry(f"Would remove internal command: {relative}")
+                continue
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+            log.plus(f"removed internal command: {relative}")
 
 
 def _write_workflow_skill(

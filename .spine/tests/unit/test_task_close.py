@@ -375,6 +375,18 @@ def test_task_close_sets_idea_done_when_no_open_linked_task(tmp_path: Path) -> N
     assert "last_updated: " + TODAY in roadmap_text(repo)
 
 
+def test_task_close_marks_the_idea_done_after_its_last_goal_epic_task(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path, others="DONE")
+    epic = repo / "docs/memory/epics/fj-E01-demo.md"
+    epic.parent.mkdir(parents=True)
+    epic.write_text("---\nepic_id: fj-E01\nroadmap_goal: G1\n---\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "goal epic")
+    close(repo)
+    assert "| Done |" in idea_row(repo, "I39")
+    assert "- **Status:** Active" in roadmap_text(repo)  # a finished epic never achieves the goal
+
+
 def test_task_close_keeps_idea_status_with_open_linked_tasks(tmp_path: Path) -> None:
     repo = make_repo(tmp_path, others="PLANNING")
     close(repo)

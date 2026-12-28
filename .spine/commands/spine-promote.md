@@ -3,6 +3,7 @@ description: "[SPINE-INTERNAL] Commit, push develop, and cascade merge to stagin
 agent: spine-standard
 subagent: false
 model-tier: standard
+internal: true
 ---
 
 > Model tier: `standard` (Sonnet-class). Cursor cannot switch models from a command: pick one by hand.

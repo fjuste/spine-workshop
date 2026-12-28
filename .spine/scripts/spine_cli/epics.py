@@ -28,7 +28,9 @@ EPIC_FOLDER = Path("docs/memory/epics")
 EPIC_SEQUENCE_DIGITS = 2
 FIRST_EPIC_SEQUENCE = 1
 
-EPIC_REQUIRED_KEYS = ("epic_id", "title", "goal", "roadmap_idea", "created_at", "updated_at")
+EPIC_REQUIRED_KEYS = ("epic_id", "title", "goal", "created_at", "updated_at")
+# A goal epic carries ``roadmap_goal``; epics written before it carry ``roadmap_idea``.
+EPIC_LINK_KEYS = ("roadmap_goal", "roadmap_idea")
 STATUS_PLANNING = "PLANNING"
 STATUS_IN_PROGRESS = "IN_PROGRESS"
 STATUS_DONE = "DONE"
@@ -165,6 +167,8 @@ def _check_epic_file(path: Path) -> list[str]:
     if not fields:
         return [f"{name}: missing YAML frontmatter (file must start with ---)"]
     errors = [f"{name}: frontmatter missing key: {key}" for key in EPIC_REQUIRED_KEYS if key not in fields]
+    if not any(fields.get(key, "").strip() for key in EPIC_LINK_KEYS):
+        errors.append(f"{name}: frontmatter needs {' or '.join(EPIC_LINK_KEYS)}")
     epic_id = fields.get("epic_id", "").strip()
     if epic_id:
         if not is_valid_epic_id(epic_id):

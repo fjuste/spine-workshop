@@ -65,7 +65,7 @@ def test_install_seeds_epic_template_without_overwriting(tmp_path: Path) -> None
     seeded = project / "docs/memory/epics/_epic-template.md"
     assert seeded.is_file()
     text = seeded.read_text(encoding="utf-8")
-    for key in ("epic_id:", "title:", "goal:", "roadmap_idea:", "tags:", "created_at:", "updated_at:"):
+    for key in ("epic_id:", "title:", "goal:", "roadmap_goal:", "tags:", "created_at:", "updated_at:"):
         assert key in text, key
 
     seeded.write_text("custom", encoding="utf-8")

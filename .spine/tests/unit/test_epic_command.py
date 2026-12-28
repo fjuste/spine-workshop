@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path("scripts")))
 from spine_cli.workflow_skills import command_model_tier, workflow_names  # noqa: E402
 
@@ -47,7 +49,7 @@ def test_epic_command_creates_stubs_with_task_new() -> None:
     assert "spine.py task new" in text
     for flag in ("--epic <epic_id>", "--depends-on", "--title", "--goal", "--tags"):
         assert flag in text, flag
-    assert "--idea" not in text  # an epic carries its own idea; the gate updates the Idea Bank
+    assert "--idea I<n>" in _step(text, 5)  # each task names the idea of the goal it delivers
     # one call per stub, each finished before the next, so IDs never collide
     assert "one call per task" in text.lower()
 
@@ -181,7 +183,7 @@ def test_epic_command_accepts_epic_id_and_plans_only_unplanned_tasks() -> None:
     assert "dependency order" in step.lower()
     assert "untouched" in step
     assert "not found" in step.lower() or "unknown epic" in step.lower()
-    assert "stop" not in step.split("already carries", 1)[1].split("\n")[0].lower()  # no longer stops at "epic exists"
+    assert "stop" not in step.split("**Re-run:**", 1)[1].split("\n")[0].lower()  # no longer stops at "epic exists"
 
 
 def test_epic_command_with_nothing_unplanned_points_at_execute() -> None:
@@ -216,3 +218,65 @@ def test_plan_command_points_whole_epics_at_spine_epic() -> None:
     text = _read(PLAN_COMMAND)
     assert "single task" in text
     assert "/spine-epic <epic_id>" in text
+
+
+# --- the goal entry ----------------------------------------------------------
+
+
+def test_epic_command_takes_a_goal_and_redirects_an_idea() -> None:
+    text = _read(EPIC_COMMAND)
+    assert "# Slash Command: /spine-epic <G-id | epic_id>" in text
+    step = _step(text, 1)
+    assert "`I<n>`" in step and "name its goal" in step
+    assert "`Achieved` or `Paused`" in step
+
+
+def test_epic_command_lists_candidate_ideas_and_plans_only_the_selected_ones() -> None:
+    text = _read(EPIC_COMMAND)
+    step = _step(text, 2)
+    assert "`Candidate`" in step and "ICE" in step
+    assert "only the ones the pilot selects" in step
+    assert "/spine-roadmap --add-ideas" in step
+    assert step.index("`Candidate`") < step.index("@grill-me")
+    epic_file = _step(text, 3)
+    assert "roadmap_goal: G<n>" in epic_file
+    assert "## Ideas" in epic_file
+
+
+def test_epic_command_rerun_covers_unplanned_tasks_and_ideas_without_a_task() -> None:
+    step = _step(_read(EPIC_COMMAND), 1)
+    assert "every earlier epic of the goal is `DONE`" in step
+    assert "selected idea with no task" in step
+    assert "Unplanned" in step
+    assert "still `Candidate`" in step  # a session that stopped before the gate reaches it
+
+
+def test_epic_command_warns_above_seven_tasks_and_lets_the_pilot_choose() -> None:
+    step = _step(_read(EPIC_COMMAND), 4)
+    assert "More than 7 tasks" in step and "warn" in step.lower()
+    assert "fewer ideas" in step and "all of them" in step
+    assert "pilot" in step.lower()
+
+
+def test_epic_gate_sets_every_selected_idea_in_progress_and_no_goal_achieved() -> None:
+    gate = _step(_read(EPIC_COMMAND), 7)
+    after = gate[gate.index("Approved") :]
+    assert "every selected idea" in after
+    assert "one Review Log line" in after
+    assert "never mark" in after.lower() and "`Achieved`" in after
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "templates/docs/memory/epics/_epic-template.md",
+        "rules/02-memory-bank.md",
+        "README.md",
+        "AGENTS.md",
+        "commands/spine-roadmap.md",
+    ],
+)
+def test_documents_describe_the_goal_entry_and_never_the_idea_entry(path: str) -> None:
+    text = _read(Path(path))
+    assert "spine-epic I" not in text, path
+    assert "roadmap_goal" in text or "spine-epic G" in text, path

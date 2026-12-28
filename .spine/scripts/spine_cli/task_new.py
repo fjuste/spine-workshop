@@ -3,7 +3,7 @@
 One call allocates the ID, writes ``active_tasks/<id>-<name>.md`` from the Spine
 package template (so the output always matches this version of the validator),
 sets the branch, the dates and the links, and updates the Idea Bank when the
-task comes from an idea. The model only writes the body. Idempotent: a re-run
+task comes from an idea outside an epic. The model only writes the body. Idempotent: a re-run
 finds the task by name, never overwrites it and finishes any roadmap step still
 missing. Standard library only, Python 3.9+.
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from spine_cli.brief import idea_goals
 from spine_cli.epics import epic_files, is_valid_epic_id
 from spine_cli.frontmatter import set_field
 from spine_cli.lifecycle import Report
@@ -64,7 +65,7 @@ def _validate(
     depends_on: list[str],
     report: Report,
 ) -> str:
-    """Record every reason the call must stop; return the roadmap idea the epic carries."""
+    """Record every reason the call must stop; return the task's ``roadmap_idea``."""
     if not _NAME_RE.match(name):
         report.block(f"name {name!r} must be lowercase words joined by '-' (e.g. social-login)")
     if not title.strip():
@@ -73,8 +74,6 @@ def _validate(
         report.block("--goal is required")
     if not MIN_TAGS <= len(tags) <= MAX_TAGS:
         report.block(f"give {MIN_TAGS}-{MAX_TAGS} tags with --tags a,b (got {len(tags)})")
-    if idea and epic:
-        report.block("--idea and --epic are mutually exclusive: an epic carries its own idea")
     if idea and not _IDEA_RE.match(idea):
         report.block(f"idea {idea!r} is not an Idea Bank ID (e.g. I39)")
     if depends_on and not epic:
@@ -83,7 +82,7 @@ def _validate(
         if not is_valid_task_id(dependency):
             report.block(f"dependency {dependency!r} is not NNN or <prefix>-NNN (e.g. fj-001)")
     if not epic:
-        return ""
+        return idea or ""
     if not is_valid_epic_id(epic):
         report.block(f"epic {epic!r} is not <prefix>-E<NN> (e.g. fj-E01)")
         return ""
@@ -91,7 +90,27 @@ def _validate(
     if epic not in known:
         report.block(f"epic {epic} not found in docs/memory/epics/")
         return ""
-    return read_frontmatter(read_text(known[epic])).get("roadmap_idea", "").strip()
+    fields = read_frontmatter(read_text(known[epic]))
+    goal_id = fields.get("roadmap_goal", "").strip()
+    if goal_id:
+        _check_goal_idea(root, epic, goal_id, idea, report)
+        return idea or ""
+    if idea:
+        report.block("--idea and --epic are mutually exclusive: an epic carries its own idea")
+    return fields.get("roadmap_idea", "").strip()
+
+
+def _check_goal_idea(root: Path, epic: str, goal_id: str, idea: str | None, report: Report) -> None:
+    """Block unless ``idea`` is an Idea Bank row of the goal epic's ``goal_id``."""
+    if not idea:
+        report.block(f"epic {epic} is for goal {goal_id}: name the idea this task delivers with --idea I<n>")
+        return
+    path = root / ROADMAP_FILE
+    goals = idea_goals(read_text(path)) if path.is_file() else {}
+    if idea not in goals:
+        report.block(f"idea {idea} not found in the Idea Bank of {ROADMAP_FILE.as_posix()}")
+    elif goals[idea] != goal_id:
+        report.block(f"idea {idea} belongs to goal {goals[idea] or '-'}, not to {goal_id} of epic {epic}")
 
 
 def _render_task(
@@ -195,7 +214,8 @@ def create_task(
         title: Human-readable title.
         goal: One-sentence outcome.
         tags: 1-5 tags per ``memory-tags-policy.md``.
-        idea: Idea Bank ID to link (row set to ``In Progress``), or ``None``.
+        idea: Idea Bank ID to link (row set to ``In Progress`` unless ``epic`` is
+            given), or ``None``; required with a goal epic, blocked with an idea epic.
         epic: Epic ID to link (``roadmap.md`` is not touched), or ``None``.
         depends_on: Task IDs that must be ``DONE`` first; needs ``epic``.
         today: ISO date for ``created_at`` and ``updated_at``.
@@ -205,7 +225,7 @@ def create_task(
         The report; ``exit_code()`` is 0 ok, 1 blocked (nothing written), 2 warn.
     """
     report = Report(dry_run=dry_run)
-    epic_idea = _validate(root, name, title, goal, tags, idea, epic, depends_on, report)
+    roadmap_idea = _validate(root, name, title, goal, tags, idea, epic, depends_on, report)
     if report.blocked:
         return report
 
@@ -224,7 +244,7 @@ def create_task(
     report.say(f"task: {relative} ({'new' if created else 'exists'})")
 
     if created:
-        text = _render_task(task_id, name, title, goal, tags, idea or epic_idea, epic or "", depends_on, today)
+        text = _render_task(task_id, name, title, goal, tags, roadmap_idea, epic or "", depends_on, today)
         if not dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
@@ -235,7 +255,7 @@ def create_task(
         linked = read_frontmatter(read_text(path)).get("roadmap_idea", "").strip() if path.is_file() else idea
         if linked != idea:
             report.warn(f"{path.name} links {linked or 'no idea'}, not {idea}: roadmap left unchanged")
-        else:
+        elif not epic:
             _link_idea(root, idea, f"{task_id}-{name}", today, dry_run, report)
     if created:
         report.say(f"next: fill the body, then spine_validate.py task {relative}")

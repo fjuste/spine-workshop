@@ -98,12 +98,13 @@ After writing or updating `roadmap.md`:
 
 - Summarize changes: goals defined/reviewed, ideas added/scored, ICE ranges.
 - Suggest: "Use `roadmap_idea: I3` in task frontmatter to link future tasks to roadmap ideas. `/spine-plan` sets Idea Bank Status to In Progress; `/spine-harvest` marks Done when linked work is complete. Run `/spine-roadmap --review` after harvest to re-score Confidence/Impact."
-- For fill mode: remind that `/spine-plan` is the next step for the highest-ICE idea.
+- For fill mode: remind that the next step is `/spine-plan` for the highest-ICE idea, or `/spine-epic G<n>` to plan a series of tasks from one goal.
 
 ## Guard rails
 
 - **Strategic content** (Goals, ICE scores, Confidence, Impact, new ideas) is modified only by this command. Bootstrap does not touch `roadmap.md`.
-- **Lifecycle Status** and Review Log entries for linked tasks may be updated by `/spine-plan` (In Progress) and `/spine-harvest` (Done / still In Progress). Do not treat those edits as out of policy.
+- **Lifecycle Status** and Review Log entries for linked tasks may be updated by `/spine-plan` and `/spine-epic` (In Progress) and `/spine-harvest` (Done / still In Progress). Do not treat those edits as out of policy.
 - ICE scores must reference `docs/governance/ice-scoring-guide.md` criteria. No gut-feel scores without anchoring to the guide.
 - Goals must be outcome-based and measured. Reject feature-disguised-as-goal entries (e.g., "Add dark mode" is an idea, not a goal — "Improve user accessibility satisfaction from 60% to 85%" is a goal).
+- A finished epic never achieves its goal: a Goal becomes `Achieved` only in review mode, by its outcome metric.
 - Roadmap is optional — projects without roadmap.md skip this command gracefully.

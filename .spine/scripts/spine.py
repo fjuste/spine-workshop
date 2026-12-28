@@ -15,7 +15,7 @@ Usage (from a consumer project, or pass ``--project-root``)::
     python3 .spine/scripts/spine.py roadmap dates [--apply]
     python3 .spine/scripts/spine.py brief
     python3 .spine/scripts/spine.py task next-id
-    python3 .spine/scripts/spine.py task new <name> --title T --goal G --tags a,b [--idea I<n> | --epic E [--depends-on ids]] [--dry-run]
+    python3 .spine/scripts/spine.py task new <name> --title T --goal G --tags a,b [--idea I<n>] [--epic E [--depends-on ids]] [--dry-run]
     python3 .spine/scripts/spine.py task start <task-file> [--dry-run]
     python3 .spine/scripts/spine.py task review <task-file> [--dry-run]
     python3 .spine/scripts/spine.py task close <task-file> [--dry-run]
@@ -315,7 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
     task_new.add_argument("--title", default=None, help="Human-readable title")
     task_new.add_argument("--goal", default=None, help="One-sentence outcome")
     task_new.add_argument("--tags", default=None, help="1-5 comma-separated tags")
-    task_new.add_argument("--idea", default=None, help="Idea Bank ID to link (e.g. I39)")
+    task_new.add_argument("--idea", default=None, help="Idea Bank ID to link (e.g. I39); with a goal epic, the idea the task delivers")
     task_new.add_argument("--epic", default=None, help="Epic ID to link (e.g. fj-E01); the roadmap is not touched")
     task_new.add_argument("--depends-on", default=None, help="Comma-separated task IDs that must be DONE first (needs --epic)")
     task_new.add_argument("--dry-run", action="store_true", help="Print what would happen, write nothing")

@@ -285,6 +285,49 @@ def test_task_new_rejects_dependencies_without_epic_and_idea_with_epic(tmp_path:
     assert tree(repo) == before
 
 
+# --- goal epics: each task names the idea it delivers ------------------------
+
+
+def make_goal_repo(tmp_path: Path) -> Path:
+    """A repo whose epic ``fj-E02`` carries goal G1; idea I4 belongs to G2."""
+    repo = make_repo(tmp_path)
+    roadmap = ROADMAP_TEXT.replace(
+        "| I3 | Active idea | G1 | 30 | 7 | In Progress |  |\n",
+        "| I3 | Active idea | G1 | 30 | 7 | In Progress |  |\n| I4 | Other goal | G2 | 10 | 5 | Candidate |  |\n",
+    )
+    (repo / ROADMAP).write_text(roadmap, encoding="utf-8")
+    epic = EPIC_TEXT.replace("fj-E01", "fj-E02").replace("roadmap_idea: I1", "roadmap_goal: G1")
+    (repo / EPICS / "fj-E02-demo.md").write_text(epic, encoding="utf-8")
+    return repo
+
+
+def test_task_new_on_a_goal_epic_links_epic_and_idea_without_touching_roadmap(tmp_path: Path) -> None:
+    repo = make_goal_repo(tmp_path)
+    roadmap_before = (repo / ROADMAP).read_bytes()
+    report = run(repo, epic="fj-E02", idea="I1")
+    assert report.exit_code() == 0, report.render()
+    path = repo / ACTIVE / "fj-001-demo-task.md"
+    fields = read_frontmatter(path.read_text(encoding="utf-8"))
+    assert fields["epic"] == "fj-E02"
+    assert fields["roadmap_idea"] == "I1"
+    assert validate_task(path).errors == 0
+    assert (repo / ROADMAP).read_bytes() == roadmap_before
+
+
+@pytest.mark.parametrize(
+    ("idea", "needle"),
+    [(None, "--idea"), ("I9", "I9"), ("I4", "G2")],
+    ids=["missing", "unknown", "other-goal"],
+)
+def test_task_new_on_a_goal_epic_needs_an_idea_of_that_goal(tmp_path: Path, idea: str | None, needle: str) -> None:
+    repo = make_goal_repo(tmp_path)
+    before = tree(repo)
+    report = run(repo, epic="fj-E02", idea=idea)
+    assert report.exit_code() == 1
+    assert needle in report.render()
+    assert tree(repo) == before
+
+
 # --- acceptance criterion 4: idempotency -----------------------------------
 
 

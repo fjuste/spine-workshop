@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from spine_cli.paths import same_path
+
 WORKFLOW_TARGETS: frozenset[str] = frozenset({"claude", "antigravity"})
 
 _SKILL_TEMPLATE = """\
@@ -32,6 +34,45 @@ def workflow_names(content: Path) -> list[str]:
     if not commands.is_dir():
         return []
     return sorted(path.stem for path in commands.glob("*.md") if path.is_file())
+
+
+def internal_names(content: Path) -> list[str]:
+    """Return the commands marked ``internal: true`` in their frontmatter.
+
+    Args:
+        content: Spine tree that holds ``commands/``.
+
+    Returns:
+        Sorted command names without the ``.md`` suffix.
+    """
+    commands = content / "commands"
+    return [
+        name
+        for name in workflow_names(content)
+        if _frontmatter_field(
+            (commands / f"{name}.md").read_text(encoding="utf-8"), "internal"
+        )
+        == "true"
+    ]
+
+
+def published_names(project: Path, content: Path) -> list[str]:
+    """Return the commands to publish into ``project``.
+
+    Internal commands are published only when the project is the Spine clone.
+
+    Args:
+        project: Project root being wired.
+        content: Spine tree that holds ``commands/``.
+
+    Returns:
+        Sorted command names without the ``.md`` suffix.
+    """
+    names = workflow_names(content)
+    if same_path(project, content):
+        return names
+    hidden = set(internal_names(content))
+    return [name for name in names if name not in hidden]
 
 
 def command_description(path: Path) -> str:

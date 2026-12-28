@@ -1,5 +1,5 @@
 ---
-description: Turn one roadmap Idea Bank item into an epic file and plan every task of it behind one approval gate; a re-run plans the tasks still unplanned
+description: Turn one roadmap Goal into an epic and plan every task of the ideas the pilot selects behind one approval gate; a re-run plans what is still missing
 agent: spine-deep
 subagent: false
 model-tier: deep
@@ -8,41 +8,50 @@ variant: high
 
 > Model tier: `deep` (Opus-class). Cursor cannot switch models from a command: pick one by hand.
 
-# Slash Command: /spine-epic <I-id | epic_id> [briefing]
+# Slash Command: /spine-epic <G-id | epic_id> [briefing]
 
-Act as a Senior Software Architect. Break **one** Idea Bank item into an epic and **plan every task of it**. Planning is the interactive half: expect discovery questions task by task. The pilot approves the whole planned epic once, at the final gate; execution is the unattended half and runs afterwards without questions.
+Act as a Senior Software Architect. Break **one** increment of a roadmap Goal (the ideas the pilot selects) into an epic and **plan every task of it**. Planning is the interactive half: expect discovery questions task by task. The pilot approves the whole planned epic once, at the final gate; execution is the unattended half and runs afterwards without questions.
 
 **Precondition:** `.spine` symlink present and `python3 .spine/scripts/spine.py install` completed. Validators and the epic CLI live at `.spine/scripts/` (Python 3.9+; on Windows use `py -3` or `python` when `python3` is unavailable).
 
-**Model:** Goal → Epic → Task. The epic file holds the goal, acceptance criteria and decomposition rationale. It never lists tasks and never stores a status. Each task names its epic (`epic:`) and its dependencies (`depends_on:`) in its own frontmatter; `spine.py epic status` derives status, the ready list and the `Unplanned` tasks (the state lives in the task files, so an interrupted run resumes by running the command again). Spec: `02-memory-bank.md` § Epics.
+**Model:** Goal → Epic → Task. A goal may have several epics, one per increment. The epic names its goal (`roadmap_goal:`) and each task names the idea it delivers (`roadmap_idea:`). The epic file holds the goal, the selected ideas, acceptance criteria and decomposition rationale. It never lists tasks and never stores a status. Each task names its epic (`epic:`) and its dependencies (`depends_on:`) in its own frontmatter; `spine.py epic status` derives status, the ready list and the `Unplanned` tasks (the state lives in the task files, so an interrupted run resumes by running the command again). Spec: `02-memory-bank.md` § Epics.
 
 0. **Preflight (mandatory):** From the project root run `python3 .spine/scripts/spine.py preflight` and obey its exit code before anything else.
    - `0`: continue.
    - `1` (blocked: the branch is behind its upstream or `origin/<base>`): **STOP**, show the printed instruction (`git pull --ff-only` or `git merge origin/<base>`), run it only with the user's go-ahead, then run preflight again.
    - `2` (warn: offline, no `origin`, or the current branch is not the base branch): show the `WARN:` lines and ask the user whether to continue; do not continue without an answer.
    - Script missing (older `.spine`): **stop** and suggest `python3 .spine/scripts/spine.py update`; never do its steps by hand.
-1. **Select the epic or the idea:** `$ARGUMENTS` must name one Idea Bank ID (`I\d+`) present in `docs/memory/ledger/roadmap.md`, or one epic ID (`<prefix>-E<NN>`, e.g. `fj-E01`). Never fuzzy-match by title.
+1. **Select the goal or the epic:** `$ARGUMENTS` must name one Goal ID (`G\d+`) present in `docs/memory/ledger/roadmap.md`, or one epic ID (`<prefix>-E<NN>`, e.g. `fj-E01`). Never fuzzy-match by title.
    - No ID, or several: ask which one; do not guess.
+   - An idea ID (`I<n>`) is not an entry: stop, name its goal (the `Goal` column of its Idea Bank row) and suggest `/spine-epic G<m>`, selecting `I<n>` there. An idea with no goal: say so and suggest `/spine-roadmap`.
    - An epic ID with no file in `docs/memory/epics/`: stop with the message `epic <epic_id> not found` (an unknown epic).
-   - The row is `Done`: stop and say so.
-   - An epic file in `docs/memory/epics/` already carries `roadmap_idea: I<n>` (or the epic ID was given): this is a **re-run**. Do not create anything new for the epic. Run `python3 .spine/scripts/spine.py epic status <epic_id>` and read its `Unplanned (n): <ids>` line.
+   - A goal whose `**Status:**` is `Achieved` or `Paused`: stop and say so.
+   - For a goal, run `python3 .spine/scripts/spine.py epic status <epic_id>` on each file in `docs/memory/epics/` that carries `roadmap_goal: G<n>`. Start a **new** epic (step 2) only when there is none or every earlier epic of the goal is `DONE`. Otherwise this is a **re-run** of the unfinished one.
+   - A given epic ID is always a **re-run**, including an older epic that carries `roadmap_idea` instead of `roadmap_goal`.
+   - **Re-run:** do not create a new epic. Run `python3 .spine/scripts/spine.py epic status <epic_id>`, read its `Unplanned (n): <ids>` line, and compare the epic's `## Ideas` section with the `roadmap_idea` of its tasks to find each selected idea with no task.
+     - A selected idea with no task: go to step 4 for that idea, keeping the existing tasks, then create and plan the new ones in step 5.
      - `Unplanned` lists tasks: skip steps 2–4 and go to step 5 for **exactly those tasks**, in dependency order. Tasks that are already planned stay untouched. This covers an epic written with stubs and a planning session that stopped midway.
-     - Nothing is unplanned (`Unplanned (0): -`): say so, show the `epic status` output and point at execution (`/spine-execute`); change nothing.
-2. **Discovery (`@grill-me`):** Run `@grill-me` unless `$ARGUMENTS` contains `skip discovery`, `no grill` or `direct plan`. Aim it at the decomposition: what the idea must deliver, the smallest deliverable slices, which slices can run in parallel, what forces an order, what is out of scope. One question at a time, with a recommended answer; explore the code before asking what the code can answer.
+     - Nothing is unplanned (`Unplanned (0): -`), every selected idea has a task, but one is still `Candidate` in the Idea Bank: the approval gate was never passed. Go to step 6.
+     - Otherwise there is nothing to plan: say so, show the `epic status` output and point at execution (`/spine-execute`); change nothing.
+2. **Select the ideas, then discover:** List the goal's `Candidate` Idea Bank rows, highest ICE first (ID, idea, ICE), and ask the pilot which ones this epic delivers. Plan only the ones the pilot selects; rows with any other status (parked, `Dropped`, `In Progress`, `Done`) are not offered. No `Candidate` row: stop and suggest `/spine-roadmap --add-ideas`.
+   - Then run `@grill-me` unless `$ARGUMENTS` contains `skip discovery`, `no grill` or `direct plan` (idea selection is still asked). Aim it at the decomposition: what the selected ideas must deliver, the smallest deliverable slices, which slices can run in parallel, what forces an order, what is out of scope. One question at a time, with a recommended answer; explore the code before asking what the code can answer.
    - Read the Core SYNC digest, `domain-glossary.md`, `system-patterns.md` and `ledger/decisions/INDEX.md`; promote terms and decisions per the skill.
    - Do not write any file until discovery is complete or skipped.
 3. **Epic file:** Run `python3 .spine/scripts/spine.py epic next-id` and use the printed `<prefix>-E<NN>` as `epic_id` (e.g. `fj-E01`). If it exits 1, show its message (`git config spine.prefix <xx>`) and stop. Copy `docs/memory/epics/_epic-template.md` to `docs/memory/epics/<epic_id>-<descriptive-name>.md` and fill it:
-   - Frontmatter: `epic_id`, `title`, `goal`, `roadmap_idea: I<n>`, `tags` (1–5 per `docs/governance/memory-tags-policy.md`), `created_at`, `updated_at` (today).
-   - Body: `## Goal`, `## Acceptance Criteria` (observable results that prove the epic done), `## Decomposition rationale`, `## Out of scope`. No task list and no status.
-4. **Decompose:** Choose 3–7 tasks. Each is one deliverable small enough for a single plan (≤ 7 acceptance criteria, at most 2 execution skills, one domain). Declare a dependency only when the task needs another task's output; leave independent tasks without `depends_on` so they can run in parallel. Fewer than 3 or more than 7 tasks: say so and propose merging or splitting the epic.
+   - Frontmatter: `epic_id`, `title`, `goal`, `roadmap_goal: G<n>`, `tags` (1–5 per `docs/governance/memory-tags-policy.md`), `created_at`, `updated_at` (today).
+   - Body: `## Goal`, `## Ideas` (the selected idea IDs, one per line; never tasks), `## Acceptance Criteria` (observable results that prove the epic done), `## Decomposition rationale`, `## Out of scope`. No task list and no status.
+4. **Decompose:** Each task delivers exactly one of the selected ideas, and every selected idea gets at least one task; one idea may need several. Each task is one deliverable small enough for a single plan (≤ 7 acceptance criteria, at most 2 execution skills, one domain). Declare a dependency only when the task needs another task's output, across ideas too; leave independent tasks without `depends_on` so they can run in parallel.
+   - Aim at 3–7 tasks in the epic. Fewer than 3: say so and propose merging it with more work or planning the single task with `/spine-plan`.
+   - More than 7 tasks: warn and let the pilot choose: fewer ideas (remove them from `## Ideas`), or go on with all of them.
 5. **Create and plan every task, in dependency order** (a task before the tasks that depend on it, so every `depends_on` names an ID that already exists). Finish one task file completely before starting the next, so later plans can name the inputs and outputs of earlier ones. For each task:
-   - **Create it with the verb** (new epic only; a re-run skips this, the file exists): one call per task, each finished before the next so IDs never collide:
+   - **Create it with the verb** (a re-run skips this for tasks whose file exists): one call per task, each finished before the next so IDs never collide:
 
      ```bash
-     python3 .spine/scripts/spine.py task new <descriptive-name> --title "<title>" --goal "<one-sentence outcome>" --tags <tag1,tag2> --epic <epic_id> [--depends-on <task_id>,<task_id>]
+     python3 .spine/scripts/spine.py task new <descriptive-name> --title "<title>" --goal "<one-sentence outcome>" --tags <tag1,tag2> --epic <epic_id> --idea I<n> [--depends-on <task_id>,<task_id>]
      ```
 
-     The verb allocates the ID (`<prefix>-NNN`) and writes `docs/memory/active_tasks/<task_id>-<descriptive-name>.md` from the template: `status: PLANNING`, `branch: feature/<task_id>-<descriptive-name>`, `base: develop`, `epic`, `depends_on` (`[]` when none), the epic's `roadmap_idea` (so `/spine-harvest` marks the idea `Done` when the last open linked task is harvested) and today's dates. It never touches `roadmap.md`: the approval gate below updates the Idea Bank once. Re-running with the same name reuses the file.
+     The verb allocates the ID (`<prefix>-NNN`) and writes `docs/memory/active_tasks/<task_id>-<descriptive-name>.md` from the template: `status: PLANNING`, `branch: feature/<task_id>-<descriptive-name>`, `base: develop`, `epic`, `depends_on` (`[]` when none), `roadmap_idea` (so `/spine-harvest` marks the idea `Done` when its last open linked task is harvested) and today's dates. It never touches `roadmap.md`: the approval gate below updates the Idea Bank once. Re-running with the same name reuses the file.
+     - `--idea`: the selected idea this task delivers. Omit it for an older epic that carries `roadmap_idea`: the task inherits it.
      - `--tags`: 1–5 per `docs/governance/memory-tags-policy.md`. `--depends-on`: only task IDs already created in this run or existing in the epic.
      - Exit `0`: continue. Exit `1` (blocked, nothing written): show the `BLOCKED:` line and stop until it is fixed. Exit `2`: show the `WARN:` lines and continue.
      - Script missing (older `.spine`): **stop** and suggest `python3 .spine/scripts/spine.py update`; never do its steps by hand.
@@ -67,11 +76,11 @@ Act as a Senior Software Architect. Break **one** Idea Bank item into an epic an
    - On any failure (contract error, dependency cycle, unknown `depends_on`), fix the files and re-run until all exit 0. Do not open the approval gate while validation fails.
    - `epic status` must end with `Unplanned (0): -`. A task still listed means its plan is incomplete: go back to step 5 for it.
    - If a script is missing, stop and ask the user to run `python3 .spine/scripts/spine.py update`, then retry.
-7. **Approval gate (once, on the planned epic):** Present the epic goal and acceptance criteria, then a table of every task (ID, title, `depends_on`, number of acceptance criteria), the waves (the groups of tasks that can run in parallel, each wave unblocked by the one before) and the **ready** list from `epic status`. Include any `WARNING:` lines. Stop and ask: "Epic <epic_id> planned with N tasks. Approve the plans?"
+7. **Approval gate (once, on the planned epic):** Present the epic goal and acceptance criteria, then a table of every task (ID, idea, title, `depends_on`, number of acceptance criteria), the waves (the groups of tasks that can run in parallel, each wave unblocked by the one before) and the **ready** list from `epic status`. Include any `WARNING:` lines. Stop and ask: "Epic <epic_id> planned with N tasks. Approve the plans?"
    - Changes requested: edit the files, re-run step 6, ask again.
    - Rejected on a new epic: remove the epic file and the task files this run created, and leave the Idea Bank untouched. Rejected on a re-run: keep the files and ask what to change.
    - Approved: do the following, in order.
-     1. Set the Idea Bank row's `Status` to `In Progress` (unless already `In Progress` or `Done`), update roadmap frontmatter `last_updated` (today) and append one Review Log line when the row changed: `YYYY-MM-DD | I<n> | Epic <epic_id> planned with N tasks (In Progress)`. Do **not** change ICE, Confidence, Impact or Goals, and invent no idea rows.
+     1. Set the Idea Bank `Status` of every selected idea (the epic's `## Ideas`; for an older epic, its `roadmap_idea`) to `In Progress` (unless already `In Progress` or `Done`), update roadmap frontmatter `last_updated` (today) and append one Review Log line per changed row: `YYYY-MM-DD | I<n> | Epic <epic_id> planned, N tasks for this idea (In Progress)`. Do **not** change ICE, Confidence, Impact or Goals, and invent no idea rows. Never mark a goal `Achieved`: only `/spine-roadmap --review` does that, by the goal's outcome metric.
      2. In the `docs/memory/ledger/progress.md` frontmatter replace `next_step` with `Execute epic <epic_id> — <title>` (every task is planned: `/spine-execute` runs the whole epic), `next_command` with `/spine-execute @docs/memory/epics/<epic_id>-<name>.md` (the epic file), and `next_alternatives` with single ready tasks as `/spine-execute @docs/memory/active_tasks/<ready id>-<name>.md` lines (YAML list, at most 3, may be `[]`).
 8. **Restrictions:**
    - Write epic and task files only. Never write code; never create a branch (`/spine-execute` creates it); never commit (suggest `/spine-commit`).

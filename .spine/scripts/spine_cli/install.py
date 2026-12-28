@@ -36,6 +36,7 @@ from spine_cli.wiring import (
     list_skills,
     parse_targets,
     publish_workflow_skills,
+    remove_internal_commands,
     remove_one_skill,
 )
 
@@ -313,6 +314,7 @@ def run_install(options: Options) -> int:
         for name in skill_names:
             print(f"  - {name}")
 
+        remove_internal_commands(project, content, log)
         install_skills(
             project,
             content,
@@ -580,6 +582,7 @@ def run_vendor(options: Options) -> int:
         delete = options.update_mode or (dest.exists() and not dest.is_symlink())
         copy_vendor_tree(source, dest, log, delete=delete)
         content = source if log.dry_run or not dest.is_dir() else dest
+        remove_internal_commands(project, content, log)
         install_skills(
             project,
             content,

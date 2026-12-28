@@ -1,6 +1,6 @@
 ---
 name: spine-epic
-description: "Turn one roadmap Idea Bank item into an epic file and plan every task of it behind one approval gate; a re-run plans the tasks still unplanned"
+description: "Turn one roadmap Goal into an epic and plan every task of the ideas the pilot selects behind one approval gate; a re-run plans what is still missing"
 disable-model-invocation: true
 model: opus
 ---
