@@ -1,7 +1,7 @@
 ---
 # Recommended next step, written by /spine-harvest and /spine-plan; shown by spine.py brief and the digest.
-next_step: Turn the MVP scope into goals and ideas
-next_command: /spine-roadmap
+next_step: Plan the epic for trusted raw data (I1)
+next_command: /spine-epic I1
 next_alternatives: []
 ---
 # Progress
@@ -10,5 +10,5 @@ next_alternatives: []
 
 ## Current state
 - In flight: nothing; kickoff complete, memory bank baseline ready, no active delivery tasks.
-- Blocked: the first `task start` needs an initial commit, `master` renamed to `main`, and `develop` created (pilot).
-- Next: `/spine-roadmap`, then `/spine-plan` for scaffolding and phase 1 (bronze and profile).
+- Blocked: nothing.
+- Next: `/spine-epic I1`; roadmap has 3 goals and one idea (epic) per goal, all due 2026-12-28.
