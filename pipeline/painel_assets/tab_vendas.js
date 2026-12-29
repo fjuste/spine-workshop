@@ -164,9 +164,17 @@ Vivalar.registerTab({
       id: 'estados_receita', title: 'Estados: receita e receita média por pedido',
       subtitle: 'Todos os estados de entrega, por receita de itens.', width: 'half', filters: base,
     });
+    const stateRows = states.rows('gold_vendas');
+    const stateTotal = Vivalar.sum(stateRows, 'receita_itens');
     Vivalar.table(states.body, {
-      name: 'estados', rows: ranked(states.rows('gold_vendas'), ['uf']).sort(byRevenue),
-      columns: [{ key: 'uf', label: 'Estado' }, ...revenueColumns],
+      name: 'estados',
+      rows: ranked(stateRows, ['uf']).sort(byRevenue)
+        .map(row => ({ ...row, participacao: Vivalar.ratio(row.receita_itens, stateTotal) })),
+      columns: [
+        { key: 'uf', label: 'Estado' },
+        ...revenueColumns,
+        { key: 'participacao', label: 'Participação', format: 'percent' },
+      ],
     });
 
     const cities = tab.block({

@@ -667,13 +667,15 @@ def test_state_city_and_payment_blocks_equal_gold(
 ) -> None:
     """Every state, the ten largest cities and the payment types."""
     condition = where(fragment)
+    by_state = painel_dom.query(
+        gold_dir,
+        "SELECT uf, sum(receita_itens), sum(pedidos) FROM gold_vendas "
+        f"WHERE {condition} GROUP BY 1 ORDER BY 2 DESC, 1",
+    )
+    total = sum(revenue for _, revenue, _ in by_state)
     states = [
-        (uf, revenue, orders, float(revenue) / orders)
-        for uf, revenue, orders in painel_dom.query(
-            gold_dir,
-            "SELECT uf, sum(receita_itens), sum(pedidos) FROM gold_vendas "
-            f"WHERE {condition} GROUP BY 1 ORDER BY 2 DESC, 1",
-        )
+        (uf, revenue, orders, float(revenue) / orders, float(revenue) / float(total))
+        for uf, revenue, orders in by_state
     ]
     cities = [
         (city, uf, revenue, orders, float(revenue) / orders)
@@ -695,7 +697,8 @@ def test_state_city_and_payment_blocks_equal_gold(
 
     root = rendered(page, fragment)
 
-    assert_rows(table(root, "estados"), ("uf", "receita_itens", "pedidos", "ticket_medio"), states)
+    keys = ("uf", "receita_itens", "pedidos", "ticket_medio", "participacao")
+    assert_rows(table(root, "estados"), keys, states)
     assert_rows(
         table(root, "cidades"),
         ("cidade", "uf", "receita_itens", "pedidos", "ticket_medio"),
@@ -707,6 +710,22 @@ def test_state_city_and_payment_blocks_equal_gold(
     assert donut["type"] == "donut"
     assert len(donut["x"]) == len(payments)
     assert donut["series"][0]["values"] == [row[1] for row in payments]
+
+
+@painel_dom.needs_chrome
+def test_state_share_is_the_last_column_and_a_percentage(page: Path) -> None:
+    """Only the state table has the share, as its last column."""
+    root = rendered(page)
+
+    states = root.find(".//table[@data-table='estados']")
+    assert painel_dom.text(states.findall("thead/tr/th")[-1]) == "Participação"
+    for row in states.findall("tbody/tr"):
+        cell = row.findall("td")[-1]
+        assert cell.get("data-col") == "participacao"
+        share = float(cell.get("data-value")) * 100
+        assert painel_dom.text(cell) == f"{brazilian(share, 1)}%"
+    for name in ("cidades", "categorias_maiores", "categorias_menores"):
+        assert "participacao" not in table(root, name)[0], name
 
 
 @painel_dom.needs_chrome
