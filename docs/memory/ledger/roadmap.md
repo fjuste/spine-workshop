@@ -26,7 +26,7 @@ ice_method: "Impact × Confidence × Ease (1–10 each). See docs/governance/ice
 
 ## Goals
 
-Goal definitions are outcome-based, measured, and time-bound. Goals depend on each other in order: G1 → G2 → G3. PRD = `docs/documentation/PRD-varejo-medalhao.md`.
+Goal definitions are outcome-based, measured, and time-bound. Goals depend on each other in order: G1 → G2 → G3. PRD = `docs/PRD.md`.
 
 ### G1: Raw data is trusted and measured
 

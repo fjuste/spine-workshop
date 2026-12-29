@@ -7,3 +7,10 @@
 /data/
 .venv/
 __pycache__/
+
+# Secrets
+.env
+.env.*
+
+# Local documentation
+/docs/documentation/

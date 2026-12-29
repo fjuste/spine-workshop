@@ -7,7 +7,7 @@ summary: >-
 
 # Project Brief
 
-Source: `docs/documentation/PRD-varejo-medalhao.md` (v7.4), cited below as PRD. It is self-contained; open its annexes for column-level detail.
+Source: `docs/PRD.md` (v7.4), cited below as PRD. It is self-contained; open its annexes for column-level detail.
 
 ## Project Name
 vivalar-medalhao: single source of data in a medallion architecture for Vivalar Marketplace (home and lifestyle), delivered by Selbetti Tecnologia. This repo is a non-commercial workshop/demonstration on the public Olist dataset.

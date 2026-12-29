@@ -16,7 +16,7 @@ updated_at: 2026-12-28
 
 ## Goal
 
-Deliver the gold and panel part of phase 2 of the PRD (`docs/documentation/PRD-varejo-medalhao.md` §5, §5.1, §9, annex D), which covers roadmap goal G3. Gold adds up what silver already marks; the panel filters, sums and divides what gold declares. No business definition is created in either layer.
+Deliver the gold and panel part of phase 2 of the PRD (`docs/PRD.md` §5, §5.1, §9, annex D), which covers roadmap goal G3. Gold adds up what silver already marks; the panel filters, sums and divides what gold declares. No business definition is created in either layer.
 
 ## Ideas
 

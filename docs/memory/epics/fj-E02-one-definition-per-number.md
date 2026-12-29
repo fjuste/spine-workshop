@@ -15,7 +15,7 @@ updated_at: 2026-12-28
 
 ## Goal
 
-Deliver the silver part of phase 2 of the PRD (`docs/documentation/PRD-varejo-medalhao.md` §7.2, §8), which covers roadmap goal G2: each open definition is decided from `docs/perfil-bronze.md`, recorded in business language and as a ledger decision, and applied in one place, the silver layer. Gold (idea I3) will only add up what silver marks.
+Deliver the silver part of phase 2 of the PRD (`docs/PRD.md` §7.2, §8), which covers roadmap goal G2: each open definition is decided from `docs/perfil-bronze.md`, recorded in business language and as a ledger decision, and applied in one place, the silver layer. Gold (idea I3) will only add up what silver marks.
 
 ## Ideas
 

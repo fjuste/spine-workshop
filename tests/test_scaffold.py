@@ -53,10 +53,76 @@ def test_data_files_are_ignored(path: str) -> None:
     assert is_ignored(path)
 
 
-@pytest.mark.parametrize("path", ["pipeline/__init__.py", "docs/data/a.md", "uv.lock"])
+@pytest.mark.parametrize(
+    "path", ["pipeline/__init__.py", "docs/data/a.md", "uv.lock", "README.md", "docs/PRD.md"]
+)
 def test_sources_are_not_ignored(path: str) -> None:
     """The ignore rules do not hide versioned files."""
     assert not is_ignored(path)
+
+
+@pytest.mark.parametrize("path", [".env", ".env.local", "docs/documentation/a.md"])
+def test_secrets_and_local_docs_are_ignored(path: str) -> None:
+    """Secrets and local documentation never reach Git."""
+    assert is_ignored(path)
+
+
+def tracked(*pathspecs: str) -> list[str]:
+    """Return the files of the Git index that match the pathspecs."""
+    command = ["git", "ls-files", "-z", "--", *pathspecs]
+    listed = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+    return [name for name in listed.stdout.split("\0") if name]
+
+
+def test_prd_is_versioned_and_referenced() -> None:
+    """The PRD lives in docs/PRD.md and only history names its old path."""
+    assert tracked("docs/PRD.md") == ["docs/PRD.md"]
+    old_path = "/".join(("docs", "documentation", "PRD-varejo-medalhao.md"))
+    history = ("docs/memory/completed_tasks/", "docs/memory/ledger/deliveries/")
+    command = ["git", "grep", "-l", "--untracked", "-F", old_path]
+    found = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True)
+    live = [
+        name
+        for name in found.stdout.splitlines()
+        if not name.startswith((*history, "docs/memory/active_tasks/"))
+    ]
+    assert live == []
+
+
+def test_no_personal_paths() -> None:
+    """Instructions use paths from the project root, not from someone's home."""
+    files = [*tracked("workshop/*.md", "README.md"), ".spine-vendor"]
+    files.append("docs/memory/ledger/progress.md")
+    for name in files:
+        content = (ROOT / name).read_text(encoding="utf-8")
+        assert not re.findall(r"/home/|~/", content), name
+
+
+def test_workshop_holds_one_set_of_material() -> None:
+    """One activity book, one run sheet and one deck."""
+    assert sorted(path.name for path in (ROOT / "workshop").iterdir()) == [
+        "Caderno de atividades Vivalar.md",
+        "Roteiro da demo SPINE.md",
+        "Workshop-SPINE-Vivalar_v3.pdf",
+    ]
+
+
+def test_readme_guides_a_new_clone() -> None:
+    """The README says how to set up, run and test, and its links resolve."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for expected in (
+        "data/raw",
+        "uv sync",
+        "uv run python run.py",
+        "uv run pytest",
+        "python3 .spine/scripts/spine.py install",
+        "google-chrome",
+    ):
+        assert expected in readme, expected
+    links = re.findall(r"\]\((?!https?:|#)<?([^)>]+)>?\)", readme)
+    assert links
+    for link in links:
+        assert (ROOT / link.split("#")[0]).exists(), link
 
 
 def test_pipeline_package_is_importable() -> None:

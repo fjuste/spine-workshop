@@ -15,7 +15,7 @@ updated_at: 2026-12-28
 
 ## Goal
 
-Deliver phase 1 of the PRD (`docs/documentation/PRD-varejo-medalhao.md` §8), which covers roadmap goal G1: a reproducible scaffold, bronze ingestion of the 9 CSV files and a bronze profile that gives the evidence for the 6 open definitions of G2.
+Deliver phase 1 of the PRD (`docs/PRD.md` §8), which covers roadmap goal G1: a reproducible scaffold, bronze ingestion of the 9 CSV files and a bronze profile that gives the evidence for the 6 open definitions of G2.
 
 ## Acceptance Criteria
 

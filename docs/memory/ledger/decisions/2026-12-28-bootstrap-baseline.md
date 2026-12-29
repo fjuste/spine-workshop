@@ -10,7 +10,7 @@ task:
 superseded_by:
 ---
 
-**Context:** Empty repo with a self-contained PRD (`docs/documentation/PRD-varejo-medalhao.md`, v7.4). There was no code to assess, so the kickoff interview replaced the assessment.
+**Context:** Empty repo with a self-contained PRD (`docs/PRD.md`, v7.4). There was no code to assess, so the kickoff interview replaced the assessment.
 
 **Decision:** The PRD answered product, problem, scope, domain, stack and hosting. The pilot settled the rest on 2026-12-28:
 

@@ -32,17 +32,18 @@ A demo usa três pastas. A `spine-workshop` é o projeto pronto, a `spine-demo` 
 
 ### 1. Projeto e cópia da demo
 
-Onde: terminal Git Bash. Antes do terceiro comando, coloque os 9 CSVs da Olist em `~/Workspace/spine-workshop/data/raw`, porque a pasta `data` não vai para o Git.
+Onde: terminal Git Bash. Os caminhos partem da raiz do projeto. Antes do `uv sync`, coloque os 9 CSVs da Olist em `data/raw`, porque a pasta `data` não vai para o Git.
 
 ```bash
-git clone -b develop https://github.com/fjuste/spine-workshop.git ~/Workspace/spine-workshop
-mkdir -p ~/Workspace/spine-workshop/data/raw ~/Workspace/demo
-cd ~/Workspace/spine-workshop && uv sync && uv run python run.py
+git clone -b develop https://github.com/fjuste/spine-workshop.git
+cd spine-workshop   # raiz do projeto
+mkdir -p data/raw ../demo
+uv sync && uv run python run.py
 
-git clone -b develop ~/Workspace/spine-workshop ~/Workspace/demo/spine-demo
-mkdir -p ~/Workspace/demo/spine-demo/data
-cp -r ~/Workspace/spine-workshop/data/raw ~/Workspace/demo/spine-demo/data/
-cd ~/Workspace/demo/spine-demo && uv sync
+git clone -b develop . ../demo/spine-demo
+mkdir -p ../demo/spine-demo/data
+cp -r data/raw ../demo/spine-demo/data/
+cd ../demo/spine-demo && uv sync
 ```
 
 A cópia da demo aponta para a pasta local, e não para o GitHub. Nada do que rodar nela chega ao repositório do Fernando.
@@ -65,7 +66,7 @@ git commit -m "docs: plano da coluna Participação"
 ### 3. Ensaio na cópia de reserva
 
 ```bash
-cd ~/Workspace/demo && cp -r spine-demo spine-demo-pronta
+cd .. && cp -r spine-demo spine-demo-pronta
 cd spine-demo-pronta && rm -rf .venv && uv sync
 ```
 

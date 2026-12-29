@@ -39,7 +39,8 @@ Tenha antes:
 **Onde:** Terminal, uma vez no seu computador.
 
 ```bash
-git clone https://github.com/fjuste/spine.git ~/Workspace/ide/spine
+# na pasta onde você guarda projetos
+git clone https://github.com/fjuste/spine.git
 git config --global spine.language pt-BR
 ```
 
@@ -49,10 +50,10 @@ git config --global spine.language pt-BR
 mkdir vivalar-medalhao && cd vivalar-medalhao
 git init -b main
 git commit --allow-empty -m "chore: init"
-python3 ~/Workspace/ide/spine/scripts/spine.py install
+python3 ../spine/scripts/spine.py install
 printf "data/\n.venv/\n__pycache__/\n" >> .gitignore
 mkdir -p docs data/raw
-curl -fL -o docs/PRD.md https://raw.githubusercontent.com/fjuste/spine-workshop/main/docs/documentation/PRD-varejo-medalhao.md
+curl -fL -o docs/PRD.md https://raw.githubusercontent.com/fjuste/spine-workshop/main/docs/PRD.md
 ```
 
 Copie os 9 CSVs para `data/raw`. Depois salve e abra o projeto:
